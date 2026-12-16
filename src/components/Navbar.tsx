@@ -32,6 +32,7 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
 
   const isProductsActive =
     currentPath.startsWith('/products') || currentPath.startsWith('/product/');
+  const isExploreKitchenActive = currentPath === '/explore-kitchen';
   const isAboutActive = currentPath === '/about';
   const isQuoteActive = currentPath === '/quote';
 
@@ -63,10 +64,10 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
           />
         </a>
 
-        {/* RIGHT SIDE (Desktop): 1. PRODUCTS (dropdown)  2. ABOUT US  3. GET A QUOTE */}
+        {/* RIGHT SIDE (Desktop): 1. PRODUCTS (dropdown)  2. EXPLORE KITCHEN  3. ABOUT US  4. QUOTE ON WHATSAPP */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-8 shrink-0"
+          className="hidden md:flex items-center gap-7 lg:gap-8 shrink-0"
         >
           <div className="relative" ref={dropdownRef}>
             <button
@@ -153,6 +154,26 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
               </div>
             )}
           </div>
+
+          <a
+            href="/explore-kitchen"
+            onClick={(e) => {
+              e.preventDefault();
+              handleLinkClick('/explore-kitchen');
+            }}
+            className={`py-2 text-xs font-semibold tracking-[0.08em] uppercase transition-colors duration-150 whitespace-nowrap shrink-0 border-b-2 ${
+              isExploreKitchenActive
+                ? 'text-black border-[#5B1018]'
+                : 'text-[#292321] border-transparent hover:text-black hover:border-[#B8B8B3]'
+            }`}
+          >
+            <EditableText
+              id="nav.exploreKitchen"
+              defaultText="EXPLORE KITCHEN"
+              label="Navigation Label: EXPLORE KITCHEN"
+              allowDelete={false}
+            />
+          </a>
 
           <a
             href="/about"
@@ -242,6 +263,18 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
           </div>
 
           <div className="pt-2 border-t border-[#B8B8B3]/50 space-y-3">
+            <a
+              href="/explore-kitchen"
+              onClick={(e) => {
+                e.preventDefault();
+                handleLinkClick('/explore-kitchen');
+              }}
+              className={`block py-2.5 text-xs font-semibold tracking-[0.08em] uppercase ${
+                isExploreKitchenActive ? 'text-[#5B1018]' : 'text-[#292321]'
+              }`}
+            >
+              EXPLORE KITCHEN
+            </a>
             <a
               href="/about"
               onClick={(e) => {

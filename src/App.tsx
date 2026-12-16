@@ -8,6 +8,7 @@ import { CategoryPage } from './pages/CategoryPage';
 import { GnPansPage } from './pages/GnPansPage';
 import { KitchenwarePage } from './pages/KitchenwarePage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
+import { ExploreKitchenPage } from './pages/ExploreKitchenPage';
 import { AboutPage } from './pages/AboutPage';
 import { QuotePage } from './pages/QuotePage';
 import { AdminPage } from './pages/AdminPage';
@@ -60,6 +61,9 @@ function RouterContent() {
     if (currentPath.startsWith('/product/')) {
       const prodId = currentPath.replace('/product/', '');
       return <ProductDetailPage productId={prodId} onNavigate={navigate} />;
+    }
+    if (currentPath === '/explore-kitchen') {
+      return <ExploreKitchenPage onNavigate={navigate} />;
     }
     if (currentPath === '/about') {
       return <AboutPage onNavigate={navigate} />;
