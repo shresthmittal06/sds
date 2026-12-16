@@ -77,12 +77,14 @@ function RouterContent() {
     return <HomePage onNavigate={navigate} />;
   };
 
+  const isKitchenJourney = currentPath === '/explore-kitchen';
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#292321]">
       <AdminEditBar currentPath={currentPath} onNavigate={navigate} />
       <Navbar currentPath={currentPath} onNavigate={navigate} />
       <main className="flex-1">{renderPage()}</main>
-      <Footer onNavigate={navigate} />
+      {!isKitchenJourney && <Footer onNavigate={navigate} />}
     </div>
   );
 }
