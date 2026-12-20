@@ -99,14 +99,14 @@ function KitchenwareCard({
       </div>
 
       {/* Card Actions */}
-      <div className="px-3.5 sm:px-6 pb-3.5 sm:pb-6 pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <div className="px-3.5 sm:px-6 pb-3.5 sm:pb-6 pt-2 grid grid-cols-1 sm:grid-cols-[0.85fr_1.15fr] gap-2 items-stretch">
         <a
           href={detailPath}
           onClick={(e) => {
             e.preventDefault();
             onNavigate(detailPath);
           }}
-          className="py-2.5 px-3 border border-black bg-white text-black text-[11px] font-semibold tracking-[0.06em] uppercase text-center hover:bg-[#F5F5F5] transition-colors whitespace-nowrap"
+          className="inline-flex items-center justify-center min-h-[40px] py-2 px-3 border border-black bg-white text-black text-[10px] xl:text-[11px] font-semibold tracking-[0.05em] uppercase text-center hover:bg-[#F5F5F5] transition-colors whitespace-nowrap"
         >
           View Details
         </a>
@@ -114,7 +114,7 @@ function KitchenwareCard({
           href={getWhatsAppUrl(whatsappMessage)}
           target="_blank"
           rel="noopener noreferrer"
-          className="py-2.5 px-2 bg-[#5B1018] text-white text-[10px] xl:text-[11px] font-semibold tracking-[0.04em] uppercase text-center hover:bg-[#430b11] transition-colors inline-flex items-center justify-center gap-1.5"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] py-2 px-2.5 bg-[#5B1018] text-white text-[10px] xl:text-[11px] font-semibold tracking-[0.03em] uppercase text-center hover:bg-[#430b11] transition-colors whitespace-nowrap"
         >
           <MessageCircle className="w-3.5 h-3.5 shrink-0" />
           <span>Quote on WhatsApp</span>
