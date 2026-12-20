@@ -284,6 +284,54 @@ export const SEO_GUIDES: GuideArticle[] = [
       { label: 'Electric Salamander 4 kW (TSL-937)', path: '/product/heavy-duty-electric-salamander-4kw-tsl-937' },
     ],
   },
+  {
+    slug: 'types-of-stainless-steel-trays-and-applications',
+    title: 'Types of Stainless Steel Trays and Their Applications in Sweet Shops, Hotels & Catering',
+    seoTitle: 'Types of Stainless Steel Trays & Applications | SHREE DURGA STEELS India',
+    metaDescription:
+      'Compare stainless steel Barfi Trays, Rasgulla Trays, Trays With Cover, Seamless Mithai Trays, Dyna Trays, Samosa Trays & Golden Trays for halwais and hotels.',
+    categoryLabel: 'Tray Selection Guide',
+    readTime: '5 min read',
+    publishedDate: '2026-12-20',
+    updatedDate: '2026-12-20',
+    keywords: [
+      'types of stainless steel trays and their applications',
+      'stainless steel barfi tray vs rasgulla tray',
+      'sweet shop mithai display tray India',
+      'hotel stainless steel serving tray wholesale',
+    ],
+    summary:
+      'Different sweets, savoury snacks, and hotel buffet dishes call for distinct tray depths, rim profiles, and seam construction. Compare every commercial tray family manufactured by SHREE DURGA STEELS.',
+    heroImage: '/images/category_kitchenware_utility_1794728249070.jpg',
+    heroImageAlt:
+      'Commercial stainless steel Barfi, Rasgulla, Mithai and Serving Trays manufactured by SHREE DURGA STEELS',
+    sections: [
+      {
+        heading: '1. Shallow & Multi-Depth Mithai Setting Trays (Barfi, Sandesh & Mini Ladoo Trays)',
+        paragraphs: [
+          'For setting fudge, kaju katli, milk cake, and barfi blocks cleanly, flat-base Barfi Trays (NO. 1 to NO. 9 across 0.4", 0.6", 1", and 1.2" heights) deliver sharp square cuts and mirror-polish presentation. Sandesh Trays (including Sandesh Tray Without Bidding for rapid edge-free sanitisation) and Mini Ladoo Trays organise delicate milk sweets and ladoos across display shelves.',
+        ],
+      },
+      {
+        heading: '2. Deep Syrup & Jointless Halwai Trays (Rasgulla, Lasagna & Mithai Without Joint)',
+        paragraphs: [
+          'Syrup-soaked sweets like rasgulla, gulab jamun, and rabri require 2.4" to 3" wall heights found in our Rasgulla Tray (NO. 1–6) and Lasagna Tray (MDS Rasgulla). For ghee-laden sweets or liquids where weld-seam leakage is unacceptable, deep-drawn Seamless Mithai Trays Without Joint guarantee 100% leak-proof corners.',
+        ],
+      },
+      {
+        heading: '3. Covered Transit, High-Volume & Luxury Hospitality Trays',
+        paragraphs: [
+          'Use 2"-deep Stainless Steel Trays With Cover (NO. 1–9) for hygienic overnight storage and dust-free catering delivery. High-output counters and hotel prep kitchens rely on heavy Taper Trays (up to 18" × 30") and Jumbo Trays (up to 19.4" × 29.4", 2.98 kg), while Samosa Trays (1" height), Dyna Trays With Handles, and Mirror-Finish Golden Trays cover snack service, banquet passing, and premium gift assortments.',
+        ],
+      },
+    ],
+    relatedLinks: [
+      { label: 'Stainless Steel Kitchenware & Trays Catalogue', path: '/products/kitchenware-home-utility' },
+      { label: 'Barfi Tray (NO. 1 – NO. 9)', path: '/product/stainless-steel-barfi-tray-mithai-display-tray' },
+      { label: 'Seamless Mithai Tray Without Joint', path: '/product/stainless-steel-mithai-tray-without-joint-seamless' },
+      { label: 'Mirror-Finish Golden Tray', path: '/product/golden-stainless-steel-tray-customized-presentation' },
+    ],
+  },
 ];
 
 export function getGuideBySlug(slug: string): GuideArticle | undefined {

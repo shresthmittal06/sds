@@ -4,9 +4,11 @@ import type { Product, ProductVariant } from '../types/catalog';
 import { GN_DEPTH_OPTIONS, GN_SIZE_OPTIONS } from '../data/gnPansCatalog';
 import { useStore } from '../context/StoreContext';
 import { getProductPath, getProductSeo } from '../lib/productSeoData';
-import { buildBreadcrumbSchema, useSeo } from '../lib/useSeo';
+import { buildBreadcrumbSchema, buildFaqSchema, useSeo } from '../lib/useSeo';
+import { GN_PANS_FAQS } from '../lib/aeoData';
 import { buildCanonicalUrl } from '../lib/seoConfig';
 import { ProductVisual } from '../components/ProductVisual';
+import { FaqSection } from '../components/FaqSection';
 import { EditableText } from '../components/EditableText';
 
 interface GnPansPageProps {
@@ -280,6 +282,7 @@ export function GnPansPage({ onNavigate }: GnPansPageProps) {
           'Standardized Gastronorm (GN) stainless steel food pans, matching lids, and ice cream pans manufactured in India.',
         url: buildCanonicalUrl('/products/gn-pans'),
       },
+      buildFaqSchema(GN_PANS_FAQS),
     ],
   });
 
@@ -609,6 +612,14 @@ export function GnPansPage({ onNavigate }: GnPansPageProps) {
           </section>
         )}
       </div>
+
+      <FaqSection
+        eyebrow="Gastronorm Pan Q&A"
+        heading="GN Pans Sizes, Depths & Applications — Frequently Asked Questions"
+        subheading="Clear factual answers on Gastronorm EN 631 dimensions (2/1 to 1/9), pan depths, matching covers, and commercial kitchen applications."
+        faqs={GN_PANS_FAQS}
+        backgroundClass="bg-[#F5F5F5]"
+      />
     </div>
   );
 }

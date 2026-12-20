@@ -3,9 +3,12 @@ import { FileText, MessageCircle, Search } from 'lucide-react';
 import type { Product, ProductCategoryId } from '../types/catalog';
 import { SILVER_LINING_SUBCATEGORIES } from '../data/silverLiningProducts';
 import { useStore } from '../context/StoreContext';
-import { buildBreadcrumbSchema, useSeo } from '../lib/useSeo';
+import { buildBreadcrumbSchema, buildFaqSchema, useSeo } from '../lib/useSeo';
+import { ALL_PRODUCTS_FAQS, COMMERCIAL_EQUIPMENT_FAQS } from '../lib/aeoData';
+import { getProductPath } from '../lib/productSeoData';
 import { buildCanonicalUrl } from '../lib/seoConfig';
 import { ProductCard } from '../components/ProductCard';
+import { FaqSection } from '../components/FaqSection';
 import { EditableText } from '../components/EditableText';
 
 interface CategoryPageProps {
@@ -109,6 +112,9 @@ export function CategoryPage({ categoryId, onNavigate }: CategoryPageProps) {
 
   const seoPath = categoryId ? `/products/${categoryId}` : '/products';
   const isCommercialCategory = categoryId === 'commercial-kitchen-equipment';
+  const pageFaqs = isCommercialCategory
+    ? COMMERCIAL_EQUIPMENT_FAQS
+    : ALL_PRODUCTS_FAQS;
 
   useSeo({
     title: isCommercialCategory
@@ -158,6 +164,7 @@ export function CategoryPage({ categoryId, onNavigate }: CategoryPageProps) {
           : 'Full stainless steel kitchenware, GN pans, and commercial kitchen equipment catalog.',
         url: buildCanonicalUrl(seoPath),
       },
+      buildFaqSchema(pageFaqs),
     ],
   });
 
@@ -492,10 +499,10 @@ export function CategoryPage({ categoryId, onNavigate }: CategoryPageProps) {
                       <tr key={`row-${product.id}`} className="hover:bg-[#F5F5F5]/60 transition-colors">
                         <td className="py-3.5 px-4 font-medium text-black">
                           <a
-                            href={`/product/${product.id}`}
+                            href={getProductPath(product)}
                             onClick={(e) => {
                               e.preventDefault();
-                              onNavigate(`/product/${product.id}`);
+                              onNavigate(getProductPath(product));
                             }}
                             className="hover:text-[#5B1018] font-semibold"
                           >
@@ -554,6 +561,18 @@ export function CategoryPage({ categoryId, onNavigate }: CategoryPageProps) {
           </div>
         </div>
       </section>
+
+      <FaqSection
+        eyebrow={isCommercialCategory ? 'Commercial Equipment Q&A' : 'Catalogue Q&A'}
+        heading={
+          isCommercialCategory
+            ? 'Commercial Kitchen Equipment Frequently Asked Questions'
+            : 'Product Catalogue & Wholesale Supply FAQs'
+        }
+        subheading="Factual technical guidance on equipment selection, frying capacities, power ratings, and Pan-India B2B procurement."
+        faqs={pageFaqs}
+        backgroundClass="bg-[#F5F5F5]"
+      />
     </div>
   );
 }

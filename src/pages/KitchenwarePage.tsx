@@ -6,11 +6,13 @@ import {
 } from '../data/kitchenwareCatalog';
 import { useStore } from '../context/StoreContext';
 import { getProductPath, getProductSeo } from '../lib/productSeoData';
-import { buildBreadcrumbSchema, useSeo } from '../lib/useSeo';
+import { buildBreadcrumbSchema, buildFaqSchema, useSeo } from '../lib/useSeo';
+import { KITCHENWARE_FAQS } from '../lib/aeoData';
 import { buildCanonicalUrl } from '../lib/seoConfig';
 import type { KitchenwareFilterTag, Product } from '../types/catalog';
 import { ProductVisual } from '../components/ProductVisual';
 import { EditableText } from '../components/EditableText';
+import { FaqSection } from '../components/FaqSection';
 
 interface KitchenwarePageProps {
   onNavigate: (path: string) => void;
@@ -152,6 +154,7 @@ export function KitchenwarePage({ onNavigate }: KitchenwarePageProps) {
           'Heavy-duty stainless steel trays, spice boxes, storage vessels, and household utility products manufactured in Hathras, India.',
         url: buildCanonicalUrl('/products/kitchenware-home-utility'),
       },
+      buildFaqSchema(KITCHENWARE_FAQS),
     ],
   });
   const [typeFilter, setTypeFilter] = useState<TypeFilterValue>('all');
@@ -625,6 +628,14 @@ export function KitchenwarePage({ onNavigate }: KitchenwarePageProps) {
           </section>
         )}
       </div>
+
+      <FaqSection
+        eyebrow="Stainless Steel Kitchenware Q&A"
+        heading="Stainless Steel Trays, Masal Danis & Utility Products — FAQs"
+        subheading="Answers covering sweet shop tray families, hotel buffet trays, jointless deep-drawn vessels, spice boxes, and utility sizing."
+        faqs={KITCHENWARE_FAQS}
+        backgroundClass="bg-[#F5F5F5]"
+      />
     </div>
   );
 }

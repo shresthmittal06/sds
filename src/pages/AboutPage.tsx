@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { ArrowRight, Pencil } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { buildBreadcrumbSchema, useSeo } from '../lib/useSeo';
+import { buildBreadcrumbSchema, buildFaqSchema, useSeo } from '../lib/useSeo';
+import { ABOUT_FAQS } from '../lib/aeoData';
 import { buildCanonicalUrl } from '../lib/seoConfig';
 import { EditableText } from '../components/EditableText';
+import { FaqSection } from '../components/FaqSection';
 import {
   AboutEditorPanel,
   buildDefaultAboutBlocks,
@@ -71,6 +73,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           'Manufacturer and wholesale supplier of stainless steel kitchenware, GN pans, and commercial kitchen equipment based in Hathras, Uttar Pradesh, India.',
         url: buildCanonicalUrl('/about'),
       },
+      buildFaqSchema(ABOUT_FAQS),
     ],
   });
 
@@ -303,6 +306,14 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </a>
         </div>
       </section>
+
+      <FaqSection
+        eyebrow="Manufacturing & Supply Q&A"
+        heading="About SHREE DURGA STEELS — Frequently Asked Questions"
+        subheading="Direct factual information regarding our Hathras factory, stainless steel manufacturing capabilities, and Pan-India supply network."
+        faqs={ABOUT_FAQS}
+        backgroundClass="bg-[#F5F5F5]"
+      />
 
       {editorOpen && (
         <div className="fixed inset-0 z-[75] bg-black/70 flex items-center justify-center p-4 overflow-y-auto">

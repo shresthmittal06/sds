@@ -6,8 +6,15 @@ import { ProductCard } from '../components/ProductCard';
 import { EditableText } from '../components/EditableText';
 import { EditableImage } from '../components/EditableImage';
 import { resolveVideoBlobUrl } from '../lib/videoStorage';
-import { buildBreadcrumbSchema, useSeo } from '../lib/useSeo';
+import {
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildHeroVideoSchema,
+  useSeo,
+} from '../lib/useSeo';
+import { HOME_FAQS } from '../lib/aeoData';
 import { buildCanonicalUrl } from '../lib/seoConfig';
+import { FaqSection } from '../components/FaqSection';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -92,6 +99,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
           'Manufacturer and B2B wholesale supplier of stainless steel trays, kitchenware, Gastronorm GN pans, and commercial kitchen appliances in Hathras, Uttar Pradesh, India.',
         url: buildCanonicalUrl('/'),
       },
+      buildHeroVideoSchema(),
+      buildFaqSchema(HOME_FAQS),
     ],
   });
   const [heroVideoFailed, setHeroVideoFailed] = useState<boolean>(false);
@@ -799,6 +808,14 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
         </div>
       </section>
+
+      <FaqSection
+        eyebrow="Answer Engine & Buyer Guide"
+        heading="Frequently Asked Questions About SHREE DURGA STEELS"
+        subheading="Direct answers covering our stainless steel manufacturing facility in Hathras, Uttar Pradesh, product range, and Pan-India B2B wholesale supply."
+        faqs={HOME_FAQS}
+        backgroundClass="bg-[#F5F5F5]"
+      />
     </div>
   );
 }

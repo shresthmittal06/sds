@@ -3,8 +3,10 @@ import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { Check, MessageCircle, Plus, Trash2 } from 'lucide-react';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { useStore } from '../context/StoreContext';
-import { buildBreadcrumbSchema, useSeo } from '../lib/useSeo';
+import { buildBreadcrumbSchema, buildFaqSchema, useSeo } from '../lib/useSeo';
+import { QUOTE_FAQS } from '../lib/aeoData';
 import { buildCanonicalUrl } from '../lib/seoConfig';
+import { FaqSection } from '../components/FaqSection';
 import {
   CATEGORIES,
   getCategoryMeta,
@@ -62,6 +64,7 @@ export function QuotePage({ onNavigate }: QuotePageProps) {
           'Submit product quantities or request wholesale pricing from SHREE DURGA STEELS in Hathras, Uttar Pradesh, India.',
         url: buildCanonicalUrl('/quote'),
       },
+      buildFaqSchema(QUOTE_FAQS),
     ],
   });
 
@@ -899,6 +902,14 @@ export function QuotePage({ onNavigate }: QuotePageProps) {
           </div>
         </div>
       </section>
+
+      <FaqSection
+        eyebrow="B2B Enquiry & Supply Help"
+        heading="Bulk Quotation & Order Coordination — Frequently Asked Questions"
+        subheading="Answers on building multi-product quotations, direct WhatsApp enquiries, and wholesale dispatch from Hathras, Uttar Pradesh."
+        faqs={QUOTE_FAQS}
+        backgroundClass="bg-[#F5F5F5]"
+      />
     </div>
   );
 }

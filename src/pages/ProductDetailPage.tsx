@@ -15,12 +15,14 @@ import {
   getProductSeo,
   resolveProductByParam,
 } from '../lib/productSeoData';
-import { buildBreadcrumbSchema, useSeo } from '../lib/useSeo';
+import { getProductAeo } from '../lib/aeoData';
+import { buildBreadcrumbSchema, buildFaqSchema, useSeo } from '../lib/useSeo';
 import { BUSINESS_SEO, buildCanonicalUrl, toAbsoluteUrl } from '../lib/seoConfig';
 import { ProductVisual } from '../components/ProductVisual';
 import { ProductCard } from '../components/ProductCard';
 import { EditableText } from '../components/EditableText';
 import { ProductQuickEditModal } from '../components/ProductQuickEditModal';
+import { FaqSection } from '../components/FaqSection';
 
 interface ProductDetailPageProps {
   productId: string;
@@ -71,6 +73,7 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
     ? getProductPath(product)
     : `/product/${productId}`;
   const seoProfile = product ? getProductSeo(product) : null;
+  const aeoProfile = product ? getProductAeo(product, products) : null;
   const resolvedProductImage = product
     ? resolveMediaSrc(product.mainImage) || '/images/products/kitchenware.jpg'
     : '/images/products/kitchenware.jpg';
@@ -88,7 +91,7 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
   }, [product]);
 
   useSeo(
-    product && seoProfile && productCategoryMeta
+    product && seoProfile && aeoProfile && productCategoryMeta
       ? {
           title: seoProfile.seoTitle,
           description: seoProfile.metaDescription,
@@ -110,7 +113,7 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
               '@context': 'https://schema.org',
               '@type': 'Product',
               name: product.name,
-              description: seoProfile.metaDescription,
+              description: aeoProfile.mainPurpose,
               image: [toAbsoluteUrl(resolvedProductImage)],
               sku: product.modelNumber || product.id,
               mpn: product.modelNumber || product.id,
@@ -127,6 +130,10 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
                 name: BUSINESS_SEO.name,
                 url: buildCanonicalUrl('/'),
               },
+              audience: {
+                '@type': 'BusinessAudience',
+                audienceType: aeoProfile.industriesServed.join(', '),
+              },
               url: buildCanonicalUrl(canonicalProductPath),
               additionalProperty: (product.specifications || []).map((spec) => ({
                 '@type': 'PropertyValue',
@@ -134,6 +141,7 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
                 value: spec.value,
               })),
             },
+            buildFaqSchema(aeoProfile.faqs),
           ],
         }
       : {
@@ -976,79 +984,104 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
         </div>
       </section>
 
-      {/* SEO Product Applications, Benefits & Regional Supply Strip */}
-      {seoProfile && (
-        <section className="py-12 md:py-16 border-b border-[#B8B8B3]/60 bg-white">
-          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
-            <div className="max-w-3xl space-y-2">
-              <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[#5B1018]">
-                Commercial Applications &amp; B2B Advantages
-              </p>
-              <h2 className="font-display text-2xl font-semibold text-black">
-                About {product.name} for Commercial &amp; Wholesale Buyers
-              </h2>
-              <p className="text-sm text-[#292321]/85 leading-relaxed">
-                {seoProfile.overview}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="border border-[#B8B8B3]/70 bg-[#F5F5F5] p-6 space-y-3">
-                <h3 className="font-display text-base font-semibold text-black">
-                  Recommended Kitchen &amp; Industry Applications
-                </h3>
-                <ul className="space-y-2 text-sm text-[#292321]/85">
-                  {seoProfile.applications.map((app, i) => (
-                    <li key={i} className="leading-relaxed">
-                      • {app}
-                    </li>
-                  ))}
-                </ul>
+      {/* AEO Product Applications, Industries, Manufacturing & FAQs */}
+      {seoProfile && aeoProfile && (
+        <>
+          <section className="py-12 md:py-16 border-b border-[#B8B8B3]/60 bg-white">
+            <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
+              <div className="max-w-3xl space-y-2">
+                <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[#5B1018]">
+                  Commercial Applications, Industries &amp; B2B Advantages
+                </p>
+                <h2 className="font-display text-2xl font-semibold text-black">
+                  About {product.name} for Commercial &amp; Wholesale Buyers
+                </h2>
+                <p className="text-sm text-[#292321]/85 leading-relaxed">
+                  {seoProfile.overview}
+                </p>
               </div>
 
-              <div className="border border-[#B8B8B3]/70 bg-[#F5F5F5] p-6 space-y-3">
-                <h3 className="font-display text-base font-semibold text-black">
-                  Manufacturing Quality &amp; Key Benefits
-                </h3>
-                <ul className="space-y-2 text-sm text-[#292321]/85">
-                  {seoProfile.benefits.map((ben, i) => (
-                    <li key={i} className="leading-relaxed">
-                      • {ben}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="border border-[#B8B8B3]/70 bg-[#F5F5F5] p-6 space-y-3">
+                  <h3 className="font-display text-base font-semibold text-black">
+                    Recommended Kitchen Applications
+                  </h3>
+                  <ul className="space-y-2 text-sm text-[#292321]/85">
+                    {seoProfile.applications.map((app, i) => (
+                      <li key={i} className="leading-relaxed">
+                        • {app}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#B8B8B3]/50 text-xs text-[#292321]/75">
-              <span>
-                Supplied directly from Hathras, Uttar Pradesh across Agra, Delhi NCR, and Pan-India commercial buyers.
-              </span>
-              <div className="flex flex-wrap gap-4 font-semibold uppercase tracking-[0.06em]">
-                <a
-                  href={`/products/${category.id}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(`/products/${category.id}`);
-                  }}
-                  className="text-black hover:text-[#5B1018]"
-                >
-                  All {category.title} →
-                </a>
-                <a
-                  href="/guides"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/guides');
-                  }}
-                  className="text-[#5B1018] hover:text-black"
-                >
-                  Kitchen Equipment Guides →
-                </a>
+                <div className="border border-[#B8B8B3]/70 bg-[#F5F5F5] p-6 space-y-3">
+                  <h3 className="font-display text-base font-semibold text-black">
+                    Quality &amp; Key Benefits
+                  </h3>
+                  <ul className="space-y-2 text-sm text-[#292321]/85">
+                    {seoProfile.benefits.map((ben, i) => (
+                      <li key={i} className="leading-relaxed">
+                        • {ben}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="border border-[#B8B8B3]/70 bg-[#F5F5F5] p-6 space-y-3">
+                  <h3 className="font-display text-base font-semibold text-black">
+                    Industries Served &amp; Supply
+                  </h3>
+                  <ul className="space-y-1.5 text-sm text-[#292321]/85">
+                    {aeoProfile.industriesServed.map((ind, i) => (
+                      <li key={i} className="leading-relaxed">
+                        • {ind}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="pt-2 border-t border-[#B8B8B3]/50 text-xs text-[#292321]/75 leading-relaxed">
+                    {aeoProfile.supplyInfo}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#B8B8B3]/50 text-xs text-[#292321]/75">
+                <span>
+                  Manufacturer &amp; B2B Supplier: SHREE DURGA STEELS, Hathras, Uttar Pradesh 204101, India.
+                </span>
+                <div className="flex flex-wrap gap-4 font-semibold uppercase tracking-[0.06em]">
+                  <a
+                    href={`/products/${category.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(`/products/${category.id}`);
+                    }}
+                    className="text-black hover:text-[#5B1018]"
+                  >
+                    All {category.title} →
+                  </a>
+                  <a
+                    href="/guides"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/guides');
+                    }}
+                    className="text-[#5B1018] hover:text-black"
+                  >
+                    Kitchen Equipment Guides →
+                  </a>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+
+          <FaqSection
+            eyebrow="Product Questions & Answers"
+            heading={`Frequently Asked Questions About ${product.name}`}
+            faqs={aeoProfile.faqs}
+            backgroundClass="bg-white"
+          />
+        </>
       )}
 
       {/* Related Products */}

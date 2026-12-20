@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import type { FaqItem } from './aeoData';
 import {
   BUSINESS_SEO,
   buildCanonicalUrl,
@@ -53,6 +54,17 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     description: BUSINESS_SEO.description,
     email: BUSINESS_SEO.email,
     telephone: BUSINESS_SEO.phonePrimary,
+    brand: [
+      { '@type': 'Brand', name: 'SHREE DURGA STEELS' },
+      { '@type': 'Brand', name: 'THE SILVER LINING' },
+    ],
+    knowsAbout: [
+      'Stainless Steel Kitchenware Manufacturing',
+      'Commercial Kitchen Equipment Supply',
+      'Gastronorm GN Pans & Covers',
+      'Sweet Shop & Halwai Stainless Steel Trays',
+      'Hotel & Catering Equipment India',
+    ],
     contactPoint: [
       {
         '@type': 'ContactPoint',
@@ -118,6 +130,34 @@ export function buildBreadcrumbSchema(
       name: item.name,
       item: buildCanonicalUrl(item.path),
     })),
+  };
+}
+
+export function buildFaqSchema(faqs: FaqItem[]): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  };
+}
+
+export function buildHeroVideoSchema(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: 'SHREE DURGA STEELS — Stainless Steel Kitchenware & Commercial Kitchen Equipment Manufacturing',
+    description:
+      'Manufacturing showcase of stainless steel kitchenware, Gastronomy GN pans, and commercial kitchen equipment by SHREE DURGA STEELS in Hathras, Uttar Pradesh, India.',
+    thumbnailUrl: [toAbsoluteUrl('/images/hero_stainless_manufacturing_1794728248058.jpg')],
+    contentUrl: toAbsoluteUrl('/videos/background.mp4'),
+    uploadDate: '2026-11-17T00:00:00+05:30',
   };
 }
 
