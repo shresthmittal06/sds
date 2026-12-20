@@ -40,6 +40,11 @@
         "url": "/about"
       },
       {
+        "id": "comp-guides",
+        "label": "Buying Guides",
+        "url": "/guides"
+      },
+      {
         "id": "comp-quote",
         "label": "Get a Quote",
         "url": "/quote"

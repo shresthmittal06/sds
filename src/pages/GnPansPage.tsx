@@ -3,6 +3,9 @@ import { ArrowRight, Check, MessageCircle, Plus } from 'lucide-react';
 import type { Product, ProductVariant } from '../types/catalog';
 import { GN_DEPTH_OPTIONS, GN_SIZE_OPTIONS } from '../data/gnPansCatalog';
 import { useStore } from '../context/StoreContext';
+import { getProductPath, getProductSeo } from '../lib/productSeoData';
+import { buildBreadcrumbSchema, useSeo } from '../lib/useSeo';
+import { buildCanonicalUrl } from '../lib/seoConfig';
 import { ProductVisual } from '../components/ProductVisual';
 import { EditableText } from '../components/EditableText';
 
@@ -49,7 +52,8 @@ function GnPanCard({
     netPrice: 0,
   };
 
-  const detailPath = `/product/${product.id}`;
+  const detailPath = getProductPath(product);
+  const seoProfile = getProductSeo(product);
 
   const whatsappMessage = [
     'Hello SHREE DURGA STEELS, I would like to get a quote for:',
@@ -77,7 +81,7 @@ function GnPanCard({
         >
           <ProductVisual
             src={product.mainImage}
-            alt={product.name}
+            alt={seoProfile.imageAlt}
             modelNumber={activeVariant.label}
             position={product.mainImagePosition}
             fit={product.mainImageFit}
@@ -248,6 +252,36 @@ export function GnPansPage({ onNavigate }: GnPansPageProps) {
   };
 
   const totalVisible = gnPans.length + gnLids.length + iceCreamPans.length;
+
+  useSeo({
+    title: 'GN Pan Manufacturer in India | Stainless Steel Gastronorm Pans & Lids | SHREE DURGA STEELS',
+    description:
+      'Shop standardized stainless steel GN pans (2/1, 1/1, 1/2, 1/3, 1/4, 1/6, 1/9), GN lids & ice cream pans in 65–200 mm depths from SHREE DURGA STEELS, Hathras, India.',
+    path: '/products/gn-pans',
+    image: '/images/category_gn_pans_1794728248987.jpg',
+    keywords: [
+      'GN pan manufacturer in India',
+      'stainless steel GN pans',
+      'gastronorm pans 1/1 1/2 1/3 2/1',
+      'stainless steel ice cream pan with lid',
+      'hotel buffet bain marie pan supplier India',
+    ],
+    schemas: [
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Products', path: '/products' },
+        { name: 'GN Pans & Accessories', path: '/products/gn-pans' },
+      ]),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'GN Pans & Accessories — Stainless Steel Gastronorm Pans',
+        description:
+          'Standardized Gastronorm (GN) stainless steel food pans, matching lids, and ice cream pans manufactured in India.',
+        url: buildCanonicalUrl('/products/gn-pans'),
+      },
+    ],
+  });
 
   return (
     <div className="bg-white min-h-[75vh]">
@@ -518,6 +552,32 @@ export function GnPansPage({ onNavigate }: GnPansPageProps) {
             </div>
           </section>
         )}
+
+        {/* SEO Contextual Guide & Regional Supply Link Strip */}
+        <section className="border border-[#B8B8B3]/70 bg-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1.5 max-w-2xl">
+            <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5B1018]">
+              Gastronorm Selection Resource · Hathras, Uttar Pradesh &amp; Pan-India Supply
+            </p>
+            <h2 className="font-display text-lg font-semibold text-black">
+              Not sure which GN pan size or depth suits your bain-marie or combi oven?
+            </h2>
+            <p className="text-xs text-[#292321]/75 leading-relaxed">
+              Read our engineering guide comparing GN 2/1 through GN 1/9 dimensions and 65–200 mm capacities for hotel buffets, cloud kitchens, and parlours across India.
+            </p>
+          </div>
+          <a
+            href="/guides/types-of-gn-pans-and-applications"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/guides/types-of-gn-pans-and-applications');
+            }}
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-black bg-white text-black text-xs font-semibold tracking-[0.08em] uppercase hover:bg-[#F5F5F5] transition-colors whitespace-nowrap shrink-0"
+          >
+            <span>Read GN Pans Guide</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
+        </section>
 
         {/* B2B Bulk Quotation Summary Bar */}
         {quoteItems.length > 0 && (

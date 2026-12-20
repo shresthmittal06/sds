@@ -10,6 +10,13 @@ import {
 } from 'lucide-react';
 import type { Product, ProductVariant } from '../types/catalog';
 import { useStore } from '../context/StoreContext';
+import {
+  getProductPath,
+  getProductSeo,
+  resolveProductByParam,
+} from '../lib/productSeoData';
+import { buildBreadcrumbSchema, useSeo } from '../lib/useSeo';
+import { BUSINESS_SEO, buildCanonicalUrl, toAbsoluteUrl } from '../lib/seoConfig';
 import { ProductVisual } from '../components/ProductVisual';
 import { ProductCard } from '../components/ProductCard';
 import { EditableText } from '../components/EditableText';
@@ -55,9 +62,88 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
     addToQuote,
     getWhatsAppUrl,
     getCategoryDisplay,
+    resolveMediaSrc,
     isAdmin,
   } = useStore();
-  const product = products.find((p) => p.id === productId);
+  const product = resolveProductByParam(productId, products);
+
+  const canonicalProductPath = product
+    ? getProductPath(product)
+    : `/product/${productId}`;
+  const seoProfile = product ? getProductSeo(product) : null;
+  const resolvedProductImage = product
+    ? resolveMediaSrc(product.mainImage) || '/images/products/kitchenware.jpg'
+    : '/images/products/kitchenware.jpg';
+  const productCategoryMeta = product
+    ? getCategoryDisplay(product.category)
+    : null;
+
+  useEffect(() => {
+    if (product && typeof window !== 'undefined') {
+      const target = getProductPath(product);
+      if (window.location.pathname !== target) {
+        window.history.replaceState({}, '', target);
+      }
+    }
+  }, [product]);
+
+  useSeo(
+    product && seoProfile && productCategoryMeta
+      ? {
+          title: seoProfile.seoTitle,
+          description: seoProfile.metaDescription,
+          path: canonicalProductPath,
+          keywords: seoProfile.keywords,
+          image: resolvedProductImage,
+          ogType: 'product',
+          schemas: [
+            buildBreadcrumbSchema([
+              { name: 'Home', path: '/' },
+              { name: 'Products', path: '/products' },
+              {
+                name: productCategoryMeta.title,
+                path: `/products/${productCategoryMeta.id}`,
+              },
+              { name: product.name, path: canonicalProductPath },
+            ]),
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Product',
+              name: product.name,
+              description: seoProfile.metaDescription,
+              image: [toAbsoluteUrl(resolvedProductImage)],
+              sku: product.modelNumber || product.id,
+              mpn: product.modelNumber || product.id,
+              category: `${productCategoryMeta.title}${
+                product.subCategory ? ` > ${product.subCategory}` : ''
+              }`,
+              material: product.materialDetails || 'Stainless Steel',
+              brand: {
+                '@type': 'Brand',
+                name: product.brandLine || BUSINESS_SEO.name,
+              },
+              manufacturer: {
+                '@type': 'Organization',
+                name: BUSINESS_SEO.name,
+                url: buildCanonicalUrl('/'),
+              },
+              url: buildCanonicalUrl(canonicalProductPath),
+              additionalProperty: (product.specifications || []).map((spec) => ({
+                '@type': 'PropertyValue',
+                name: spec.label,
+                value: spec.value,
+              })),
+            },
+          ],
+        }
+      : {
+          title: 'Product Not Found | SHREE DURGA STEELS',
+          description:
+            'Browse stainless steel kitchenware, GN pans, and commercial kitchen equipment manufactured by SHREE DURGA STEELS, Hathras, India.',
+          path: canonicalProductPath,
+          noindex: true,
+        }
+  );
 
   const [selectedSize, setSelectedSize] = useState('');
   const [selectedGroup, setSelectedGroup] = useState('');
@@ -313,7 +399,7 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
               <div className="aspect-[4/3] border border-[#B8B8B3]/70 bg-[#F5F5F5] overflow-hidden">
                 <ProductVisual
                   src={product.mainImage}
-                  alt={product.name}
+                  alt={seoProfile?.imageAlt || product.name}
                   modelNumber={activeVariant?.label || product.modelNumber}
                   isPlaceholder={product.isPlaceholder}
                   position={product.mainImagePosition}
@@ -358,10 +444,10 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
                       <span>Add Matching Lid to Quotation</span>
                     </button>
                     <a
-                      href={`/product/${matchingLid.id}`}
+                      href={getProductPath(matchingLid)}
                       onClick={(e) => {
                         e.preventDefault();
-                        onNavigate(`/product/${matchingLid.id}`);
+                        onNavigate(getProductPath(matchingLid));
                       }}
                       className="px-4 py-2.5 bg-white border border-black text-black text-xs font-semibold tracking-[0.06em] uppercase hover:bg-[#F5F5F5] transition-colors"
                     >
@@ -889,6 +975,81 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
           </div>
         </div>
       </section>
+
+      {/* SEO Product Applications, Benefits & Regional Supply Strip */}
+      {seoProfile && (
+        <section className="py-12 md:py-16 border-b border-[#B8B8B3]/60 bg-white">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
+            <div className="max-w-3xl space-y-2">
+              <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[#5B1018]">
+                Commercial Applications &amp; B2B Advantages
+              </p>
+              <h2 className="font-display text-2xl font-semibold text-black">
+                About {product.name} for Commercial &amp; Wholesale Buyers
+              </h2>
+              <p className="text-sm text-[#292321]/85 leading-relaxed">
+                {seoProfile.overview}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="border border-[#B8B8B3]/70 bg-[#F5F5F5] p-6 space-y-3">
+                <h3 className="font-display text-base font-semibold text-black">
+                  Recommended Kitchen &amp; Industry Applications
+                </h3>
+                <ul className="space-y-2 text-sm text-[#292321]/85">
+                  {seoProfile.applications.map((app, i) => (
+                    <li key={i} className="leading-relaxed">
+                      • {app}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="border border-[#B8B8B3]/70 bg-[#F5F5F5] p-6 space-y-3">
+                <h3 className="font-display text-base font-semibold text-black">
+                  Manufacturing Quality &amp; Key Benefits
+                </h3>
+                <ul className="space-y-2 text-sm text-[#292321]/85">
+                  {seoProfile.benefits.map((ben, i) => (
+                    <li key={i} className="leading-relaxed">
+                      • {ben}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#B8B8B3]/50 text-xs text-[#292321]/75">
+              <span>
+                Supplied directly from Hathras, Uttar Pradesh across Agra, Delhi NCR, and Pan-India commercial buyers.
+              </span>
+              <div className="flex flex-wrap gap-4 font-semibold uppercase tracking-[0.06em]">
+                <a
+                  href={`/products/${category.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(`/products/${category.id}`);
+                  }}
+                  className="text-black hover:text-[#5B1018]"
+                >
+                  All {category.title} →
+                </a>
+                <a
+                  href="/guides"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/guides');
+                  }}
+                  className="text-[#5B1018] hover:text-black"
+                >
+                  Kitchen Equipment Guides →
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (

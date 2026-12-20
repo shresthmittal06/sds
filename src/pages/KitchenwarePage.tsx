@@ -5,6 +5,9 @@ import {
   KITCHENWARE_SUBCATEGORIES,
 } from '../data/kitchenwareCatalog';
 import { useStore } from '../context/StoreContext';
+import { getProductPath, getProductSeo } from '../lib/productSeoData';
+import { buildBreadcrumbSchema, useSeo } from '../lib/useSeo';
+import { buildCanonicalUrl } from '../lib/seoConfig';
 import type { KitchenwareFilterTag, Product } from '../types/catalog';
 import { ProductVisual } from '../components/ProductVisual';
 import { EditableText } from '../components/EditableText';
@@ -26,7 +29,8 @@ function KitchenwareCard({
   onNavigate,
 }: KitchenwareCardProps) {
   const { getWhatsAppUrl } = useStore();
-  const detailPath = `/product/${product.id}`;
+  const detailPath = getProductPath(product);
+  const seoProfile = getProductSeo(product);
 
   const whatsappMessage = [
     'Hello SHREE DURGA STEELS, I would like to get a quote for:',
@@ -50,7 +54,7 @@ function KitchenwareCard({
         >
           <ProductVisual
             src={product.mainImage}
-            alt={product.name}
+            alt={seoProfile.imageAlt}
             modelNumber={product.modelNumber}
             position={product.mainImagePosition}
             fit={product.mainImageFit}
@@ -120,6 +124,36 @@ function KitchenwareCard({
 
 export function KitchenwarePage({ onNavigate }: KitchenwarePageProps) {
   const { products, quoteItems, addToQuote, getWhatsAppUrl } = useStore();
+
+  useSeo({
+    title: 'Stainless Steel Kitchenware & Mithai Trays Manufacturer India | SHREE DURGA STEELS',
+    description:
+      'Wholesale manufacturer of stainless steel Barfi Trays, Rasgulla Trays, Masal Danis, Glass Stands, Pooja Petis & Golden Trays in Hathras, Uttar Pradesh, India.',
+    path: '/products/kitchenware-home-utility',
+    image: '/images/category_kitchenware_utility_1794728249070.jpg',
+    keywords: [
+      'buy stainless steel trays online',
+      'stainless steel kitchenware manufacturer India',
+      'barfi tray mithai tray wholesale',
+      'stainless steel masala box manufacturer',
+      'stainless steel utensils manufacturer Uttar Pradesh',
+    ],
+    schemas: [
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Products', path: '/products' },
+        { name: 'Kitchenware & Home Utility', path: '/products/kitchenware-home-utility' },
+      ]),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'Stainless Steel Kitchenware & Sweet Shop Trays',
+        description:
+          'Heavy-duty stainless steel trays, spice boxes, storage vessels, and household utility products manufactured in Hathras, India.',
+        url: buildCanonicalUrl('/products/kitchenware-home-utility'),
+      },
+    ],
+  });
   const [typeFilter, setTypeFilter] = useState<TypeFilterValue>('all');
   const [subCategoryFilter, setSubCategoryFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
@@ -533,6 +567,32 @@ export function KitchenwarePage({ onNavigate }: KitchenwarePageProps) {
             </section>
           ))
         )}
+
+        {/* SEO Contextual Guide & Regional Supply Link Strip */}
+        <section className="border border-[#B8B8B3]/70 bg-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1.5 max-w-2xl">
+            <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5B1018]">
+              Manufactured in Hathras, Uttar Pradesh · Supplying Agra, Delhi NCR &amp; India
+            </p>
+            <h2 className="font-display text-lg font-semibold text-black">
+              Why Food-Grade Stainless Steel Leads in Indian Sweet Shops &amp; Hotels
+            </h2>
+            <p className="text-xs text-[#292321]/75 leading-relaxed">
+              Learn how heavy-gauge jointless trays, masal danis, and commercial steel containers eliminate contamination and outperform aluminium and plastic.
+            </p>
+          </div>
+          <a
+            href="/guides/benefits-of-stainless-steel-equipment-in-commercial-kitchens"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/guides/benefits-of-stainless-steel-equipment-in-commercial-kitchens');
+            }}
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-black bg-white text-black text-xs font-semibold tracking-[0.08em] uppercase hover:bg-[#F5F5F5] transition-colors whitespace-nowrap shrink-0"
+          >
+            <span>Read Steel Quality Guide</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
+        </section>
 
         {/* Active B2B Bulk Quotation Summary Bar */}
         {quoteItems.length > 0 && (

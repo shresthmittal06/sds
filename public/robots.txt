@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+
+Sitemap: https://shreedurgasteels.vercel.app/sitemap.xml

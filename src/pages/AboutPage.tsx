@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ArrowRight, Pencil } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { buildBreadcrumbSchema, useSeo } from '../lib/useSeo';
+import { buildCanonicalUrl } from '../lib/seoConfig';
 import { EditableText } from '../components/EditableText';
 import {
   AboutEditorPanel,
@@ -41,6 +43,36 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       : buildDefaultAboutPhotos();
 
   const imagePlacement = activeContent.aboutImagePlacement || 'left';
+
+  useSeo({
+    title:
+      'About SHREE DURGA STEELS | Stainless Steel Manufacturer in Hathras, Uttar Pradesh, India',
+    description:
+      'Learn about SHREE DURGA STEELS — B2B stainless steel kitchenware, GN pans & commercial kitchen equipment manufacturer in Hathras, Uttar Pradesh serving Agra, Delhi NCR & Pan-India.',
+    path: '/about',
+    image: '/images/about_manufacturing_craft_1794728250935.jpg',
+    keywords: [
+      'SHREE DURGA STEELS Hathras',
+      'stainless steel equipment manufacturer in India',
+      'kitchen equipment manufacturer in Uttar Pradesh',
+      'commercial kitchen equipment supplier Hathras Agra Delhi NCR',
+      'stainless steel utensils manufacturer Uttar Pradesh',
+    ],
+    schemas: [
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'About Us', path: '/about' },
+      ]),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        name: 'About SHREE DURGA STEELS',
+        description:
+          'Manufacturer and wholesale supplier of stainless steel kitchenware, GN pans, and commercial kitchen equipment based in Hathras, Uttar Pradesh, India.',
+        url: buildCanonicalUrl('/about'),
+      },
+    ],
+  });
 
   return (
     <div className="bg-white">
@@ -249,6 +281,9 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               allowExtraParagraphs
               className="mt-2 text-sm text-[#292321]/80"
             />
+            <p className="mt-2 text-xs text-[#292321]/65">
+              Factory &amp; Dispatch: Hathras, Uttar Pradesh 204101 · Serving Agra, Aligarh, Delhi NCR &amp; Wholesale Buyers Across India.
+            </p>
           </div>
           <a
             href="/quote"

@@ -32,6 +32,7 @@ import {
   uploadImageAssetToFirestore,
 } from '../lib/mediaUtils';
 import { saveProductRecordToFirestore } from '../lib/productPersistence';
+import { useSeo } from '../lib/useSeo';
 import { useStore } from '../context/StoreContext';
 import {
   CATEGORIES,
@@ -74,6 +75,13 @@ function parsePositionXY(pos?: string): { x: number; y: number } {
 }
 
 export function AdminPage() {
+  useSeo({
+    title: 'Product & Enquiry Management | SHREE DURGA STEELS',
+    description: 'Internal management console for SHREE DURGA STEELS.',
+    path: '/admin',
+    noindex: true,
+  });
+
   const {
     products,
     realProducts,

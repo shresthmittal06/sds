@@ -305,6 +305,7 @@ export const DEFAULT_FOOTER_CONFIG: FooterConfig = {
   ],
   companyLinks: [
     { id: 'comp-about', label: 'About Us', url: '/about' },
+    { id: 'comp-guides', label: 'Buying Guides', url: '/guides' },
     { id: 'comp-quote', label: 'Get a Quote', url: '/quote' },
     { id: 'comp-admin', label: 'Product & Enquiry Management', url: '/admin' },
   ],

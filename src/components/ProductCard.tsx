@@ -1,6 +1,7 @@
 import { MessageCircle } from 'lucide-react';
 import type { Product } from '../types/catalog';
 import { useStore } from '../context/StoreContext';
+import { getProductPath, getProductSeo } from '../lib/productSeoData';
 import { ProductVisual } from './ProductVisual';
 
 interface ProductCardProps {
@@ -12,7 +13,8 @@ interface ProductCardProps {
 export function ProductCard({ product, onNavigate }: ProductCardProps) {
   const { getCategoryDisplay, getWhatsAppUrl } = useStore();
   const category = getCategoryDisplay(product.category);
-  const detailPath = `/product/${product.id}`;
+  const detailPath = getProductPath(product);
+  const seoProfile = getProductSeo(product);
 
   return (
     <article className="bg-white border border-[#B8B8B3]/70 flex flex-col justify-between transition-colors duration-200 hover:border-black">
@@ -27,7 +29,7 @@ export function ProductCard({ product, onNavigate }: ProductCardProps) {
         >
           <ProductVisual
             src={product.mainImage}
-            alt={product.name}
+            alt={seoProfile.imageAlt}
             modelNumber={product.modelNumber}
             isPlaceholder={product.isPlaceholder}
             position={product.mainImagePosition}

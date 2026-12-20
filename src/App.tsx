@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { StoreProvider } from './context/StoreContext';
 import { AdminEditBar } from './components/AdminEditBar';
 import { Navbar } from './components/Navbar';
@@ -8,11 +8,14 @@ import { CategoryPage } from './pages/CategoryPage';
 import { GnPansPage } from './pages/GnPansPage';
 import { KitchenwarePage } from './pages/KitchenwarePage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
-import { ExploreKitchenPage } from './pages/ExploreKitchenPage';
 import { AboutPage } from './pages/AboutPage';
 import { QuotePage } from './pages/QuotePage';
-import { AdminPage } from './pages/AdminPage';
+import { GuidesPage } from './pages/GuidesPage';
 import type { ProductCategoryId } from './types/catalog';
+
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
+);
 
 function normalizePath(pathname: string): string {
   if (!pathname || pathname === '/') return '/';
@@ -62,29 +65,41 @@ function RouterContent() {
       const prodId = currentPath.replace('/product/', '');
       return <ProductDetailPage productId={prodId} onNavigate={navigate} />;
     }
-    if (currentPath === '/explore-kitchen') {
-      return <ExploreKitchenPage onNavigate={navigate} />;
+    if (currentPath === '/guides') {
+      return <GuidesPage onNavigate={navigate} />;
+    }
+    if (currentPath.startsWith('/guides/')) {
+      const slug = currentPath.replace('/guides/', '');
+      return <GuidesPage slug={slug} onNavigate={navigate} />;
     }
     if (currentPath === '/about') {
       return <AboutPage onNavigate={navigate} />;
     }
-    if (currentPath === '/quote') {
+    if (currentPath === '/quote' || currentPath === '/contact') {
       return <QuotePage onNavigate={navigate} />;
     }
     if (currentPath === '/admin') {
-      return <AdminPage />;
+      return (
+        <Suspense
+          fallback={
+            <div className="max-w-[1320px] mx-auto px-4 py-20 text-center text-xs uppercase tracking-[0.08em] text-[#292321]/70">
+              Loading Management Console...
+            </div>
+          }
+        >
+          <AdminPage />
+        </Suspense>
+      );
     }
     return <HomePage onNavigate={navigate} />;
   };
-
-  const isKitchenJourney = currentPath === '/explore-kitchen';
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#292321]">
       <AdminEditBar currentPath={currentPath} onNavigate={navigate} />
       <Navbar currentPath={currentPath} onNavigate={navigate} />
       <main className="flex-1">{renderPage()}</main>
-      {!isKitchenJourney && <Footer onNavigate={navigate} />}
+      <Footer onNavigate={navigate} />
     </div>
   );
 }

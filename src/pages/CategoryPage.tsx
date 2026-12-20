@@ -3,6 +3,8 @@ import { FileText, MessageCircle, Search } from 'lucide-react';
 import type { Product, ProductCategoryId } from '../types/catalog';
 import { SILVER_LINING_SUBCATEGORIES } from '../data/silverLiningProducts';
 import { useStore } from '../context/StoreContext';
+import { buildBreadcrumbSchema, useSeo } from '../lib/useSeo';
+import { buildCanonicalUrl } from '../lib/seoConfig';
 import { ProductCard } from '../components/ProductCard';
 import { EditableText } from '../components/EditableText';
 
@@ -89,7 +91,12 @@ export function CategoryPage({ categoryId, onNavigate }: CategoryPageProps) {
     addToQuote,
     getWhatsAppUrl,
   } = useStore();
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('q') || '';
+    }
+    return '';
+  });
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>('all');
 
   useEffect(() => {
@@ -99,6 +106,60 @@ export function CategoryPage({ categoryId, onNavigate }: CategoryPageProps) {
   const activeCategory = categoryId
     ? getCategoryDisplay(categoryId)
     : undefined;
+
+  const seoPath = categoryId ? `/products/${categoryId}` : '/products';
+  const isCommercialCategory = categoryId === 'commercial-kitchen-equipment';
+
+  useSeo({
+    title: isCommercialCategory
+      ? 'Commercial Kitchen Equipment Manufacturer India | Fryers, Pizza Ovens & Grills | SHREE DURGA STEELS'
+      : activeCategory
+      ? `${activeCategory.title} Manufacturer India | SHREE DURGA STEELS`
+      : 'All Stainless Steel Kitchen Equipment & Kitchenware Products | SHREE DURGA STEELS',
+    description: isCommercialCategory
+      ? 'Buy commercial stainless steel deep fryers, pizza ovens, contact grills, induction cookers, griddles, salamanders & momo steamers in Hathras, UP & Pan-India.'
+      : activeCategory
+      ? `${activeCategory.fullDescription} Manufactured & supplied across Hathras, Agra, Uttar Pradesh, Delhi NCR & Pan-India.`
+      : 'Complete B2B catalog of stainless steel kitchenware, mithai trays, Gastronorm GN pans & commercial kitchen equipment manufactured in Hathras, India.',
+    path: seoPath,
+    image:
+      activeCategory?.image ||
+      '/images/category_commercial_kitchen_1794728249594.jpg',
+    keywords: isCommercialCategory
+      ? [
+          'commercial kitchen equipment manufacturer in India',
+          'stainless steel deep fryer for commercial kitchens',
+          'commercial stone pizza oven India',
+          'hotel kitchen equipment wholesale supplier',
+          'commercial kitchen equipment supplier Uttar Pradesh',
+        ]
+      : [
+          'stainless steel kitchen equipment India',
+          'hotel restaurant catering equipment supplier',
+          'commercial kitchen manufacturers Hathras Uttar Pradesh',
+          'buy stainless steel trays online',
+        ],
+    schemas: [
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Products', path: '/products' },
+        ...(activeCategory
+          ? [{ name: activeCategory.title, path: seoPath }]
+          : []),
+      ]),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: activeCategory
+          ? activeCategory.title
+          : 'All Stainless Steel Kitchen & Catering Products',
+        description: isCommercialCategory
+          ? 'Commercial kitchen appliances including electric fryers, pizza ovens, griddles, induction cookers, salamanders, and contact grills.'
+          : 'Full stainless steel kitchenware, GN pans, and commercial kitchen equipment catalog.',
+        url: buildCanonicalUrl(seoPath),
+      },
+    ],
+  });
 
   const availableSubCategories = useMemo(() => {
     const categoryProducts = categoryId
@@ -466,6 +527,31 @@ export function CategoryPage({ categoryId, onNavigate }: CategoryPageProps) {
               </div>
             </div>
           )}
+
+          {/* Contextual Buying Guide Strip */}
+          <div className="mt-12 border border-[#B8B8B3]/70 bg-[#F5F5F5] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-1.5 max-w-2xl">
+              <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5B1018]">
+                Commercial Kitchen Planning · Uttar Pradesh, Delhi NCR &amp; Pan-India Delivery
+              </p>
+              <h2 className="font-display text-lg font-semibold text-black">
+                Planning a Hotel, Restaurant or Catering Kitchen Setup?
+              </h2>
+              <p className="text-xs text-[#292321]/75 leading-relaxed">
+                Explore our technical guides covering fryer sizing, electric griddle plates, Gastronorm pan standards, and stainless steel procurement.
+              </p>
+            </div>
+            <a
+              href="/guides/how-to-choose-commercial-kitchen-equipment"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/guides/how-to-choose-commercial-kitchen-equipment');
+              }}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white border border-black text-black text-xs font-semibold tracking-[0.08em] uppercase hover:bg-black hover:text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>Read Equipment Guide</span>
+            </a>
+          </div>
         </div>
       </section>
     </div>

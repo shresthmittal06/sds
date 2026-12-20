@@ -6,6 +6,8 @@ import { ProductCard } from '../components/ProductCard';
 import { EditableText } from '../components/EditableText';
 import { EditableImage } from '../components/EditableImage';
 import { resolveVideoBlobUrl } from '../lib/videoStorage';
+import { buildBreadcrumbSchema, useSeo } from '../lib/useSeo';
+import { buildCanonicalUrl } from '../lib/seoConfig';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -64,6 +66,34 @@ export function HomePage({ onNavigate }: HomePageProps) {
       : false
   );
   const [heroVideoSrc, setHeroVideoSrc] = useState<string | null>(null);
+
+  useSeo({
+    title:
+      'SHREE DURGA STEELS | Stainless Steel Kitchen Equipment & Kitchenware Manufacturer India',
+    description:
+      'Manufacturer & B2B supplier of stainless steel kitchenware, mithai trays, GN pans & commercial kitchen equipment in Hathras, Uttar Pradesh supplying Agra, Delhi NCR & Pan-India.',
+    path: '/',
+    image: '/images/about_manufacturing_craft_1794728250935.jpg',
+    keywords: [
+      'commercial kitchen equipment manufacturer in India',
+      'stainless steel kitchen equipment',
+      'stainless steel kitchenware manufacturer Uttar Pradesh',
+      'GN pan manufacturer in India',
+      'hotel kitchen equipment wholesale supplier',
+      'commercial kitchen equipment supplier Hathras Agra Delhi NCR',
+    ],
+    schemas: [
+      buildBreadcrumbSchema([{ name: 'Home', path: '/' }]),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'SHREE DURGA STEELS — Stainless Steel Kitchenware, GN Pans & Commercial Kitchen Equipment',
+        description:
+          'Manufacturer and B2B wholesale supplier of stainless steel trays, kitchenware, Gastronorm GN pans, and commercial kitchen appliances in Hathras, Uttar Pradesh, India.',
+        url: buildCanonicalUrl('/'),
+      },
+    ],
+  });
   const [heroVideoFailed, setHeroVideoFailed] = useState<boolean>(false);
 
   useEffect(() => {
@@ -739,6 +769,16 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
 
             <div className="shrink-0 flex flex-wrap items-center gap-4">
+              <a
+                href="/guides"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/guides');
+                }}
+                className="inline-flex items-center justify-center gap-2 px-7 py-4 border border-black bg-white text-black text-xs font-semibold tracking-[0.08em] uppercase hover:bg-[#F5F5F5] transition-colors whitespace-nowrap"
+              >
+                <span>BUYING GUIDES</span>
+              </a>
               <a
                 href="/quote"
                 onClick={(e) => {

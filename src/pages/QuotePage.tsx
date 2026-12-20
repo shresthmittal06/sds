@@ -3,6 +3,8 @@ import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { Check, MessageCircle, Plus, Trash2 } from 'lucide-react';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { useStore } from '../context/StoreContext';
+import { buildBreadcrumbSchema, useSeo } from '../lib/useSeo';
+import { buildCanonicalUrl } from '../lib/seoConfig';
 import {
   CATEGORIES,
   getCategoryMeta,
@@ -35,6 +37,33 @@ export function QuotePage({ onNavigate }: QuotePageProps) {
     clearQuote,
     getWhatsAppUrl,
   } = useStore();
+
+  useSeo({
+    title: 'Request Bulk B2B Quotation & Contact | SHREE DURGA STEELS India',
+    description:
+      'Request wholesale prices and B2B quotes for stainless steel kitchenware, GN pans & commercial kitchen equipment from SHREE DURGA STEELS in Hathras, UP, India.',
+    path: '/quote',
+    keywords: [
+      'commercial kitchen equipment quotation India',
+      'stainless steel utensils wholesale inquiry',
+      'hotel kitchen equipment supplier Hathras Agra Delhi NCR',
+      'SHREE DURGA STEELS contact number',
+    ],
+    schemas: [
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Get a Quote & Contact', path: '/quote' },
+      ]),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ContactPage',
+        name: 'Contact & Request B2B Quotation — SHREE DURGA STEELS',
+        description:
+          'Submit product quantities or request wholesale pricing from SHREE DURGA STEELS in Hathras, Uttar Pradesh, India.',
+        url: buildCanonicalUrl('/quote'),
+      },
+    ],
+  });
 
   // Item Builder State
   const [selectedCategory, setSelectedCategory] =
