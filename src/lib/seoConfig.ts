@@ -26,10 +26,10 @@ export const BUSINESS_SEO = {
     'India',
   ],
   defaultOgImage: '/images/about_manufacturing_craft_1794728250935.jpg',
-  logoImage: '/images/brand-banner.png',
+  logoImage: '/images/logo.png',
 } as const;
 
-const FALLBACK_SITE_URL = 'https://shreedurgasteels.vercel.app';
+const FALLBACK_SITE_URL = 'https://www.shreedurgasteel.com';
 
 /**
  * Resolves the canonical base URL without trailing slash.

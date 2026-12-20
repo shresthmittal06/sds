@@ -30,7 +30,7 @@ const rawSiteUrl =
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : process.env.VERCEL_URL
     ? `https://${process.env.VERCEL_URL}`
-    : 'https://shreedurgasteels.vercel.app');
+    : 'https://www.shreedurgasteel.com');
 
 const SITE_URL = rawSiteUrl.trim().replace(/\/+$/, '');
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -97,7 +97,7 @@ function injectVerificationAndAnalytics(html: string): string {
     .replace('<!--%GSC_META%-->', gscTag)
     .replace('<!--%BING_META%-->', bingTag)
     .replace('<!--%GA4_SCRIPT%-->', gaTag)
-    .replace(/https:\/\/shreedurgasteels\.vercel\.app/g, SITE_URL);
+    .replace(/https:\/\/www\.shreedurgasteel\.com/g, SITE_URL);
 }
 
 interface RouteSeoSpec {
@@ -120,7 +120,12 @@ const orgSchema = {
   name: BUSINESS_SEO.name,
   alternateName: BUSINESS_SEO.alternateName,
   url: SITE_URL,
-  logo: absUrl(BUSINESS_SEO.logoImage),
+  logo: {
+    '@type': 'ImageObject',
+    url: absUrl(BUSINESS_SEO.logoImage),
+    width: 500,
+    height: 500,
+  },
   image: absUrl(BUSINESS_SEO.defaultOgImage),
   description: BUSINESS_SEO.description,
   email: BUSINESS_SEO.email,

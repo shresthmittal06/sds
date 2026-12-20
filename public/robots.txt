@@ -38,4 +38,4 @@ User-agent: Applebot-Extended
 Allow: /
 Disallow: /admin
 
-Sitemap: https://shreedurgasteels.vercel.app/sitemap.xml
+Sitemap: https://www.shreedurgasteel.com/sitemap.xml

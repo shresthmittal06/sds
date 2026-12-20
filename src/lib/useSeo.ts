@@ -49,7 +49,12 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     name: BUSINESS_SEO.name,
     alternateName: BUSINESS_SEO.alternateName,
     url: siteUrl,
-    logo: toAbsoluteUrl(BUSINESS_SEO.logoImage),
+    logo: {
+      '@type': 'ImageObject',
+      url: toAbsoluteUrl(BUSINESS_SEO.logoImage),
+      width: 500,
+      height: 500,
+    },
     image: toAbsoluteUrl(BUSINESS_SEO.defaultOgImage),
     description: BUSINESS_SEO.description,
     email: BUSINESS_SEO.email,
