@@ -117,7 +117,8 @@ function KitchenwareCard({
           className="flex-[1.35] min-w-[min(100%,168px)] inline-flex items-center justify-center gap-1.5 h-10 px-2.5 bg-[#5B1018] text-white text-[10px] xl:text-[11px] font-semibold tracking-[0.03em] uppercase text-center hover:bg-[#430b11] transition-colors whitespace-nowrap"
         >
           <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-          <span>Quote on WhatsApp</span>
+          <span className="sm:hidden">WhatsApp Quote</span>
+          <span className="hidden sm:inline">Quote on WhatsApp</span>
         </a>
       </div>
     </article>
