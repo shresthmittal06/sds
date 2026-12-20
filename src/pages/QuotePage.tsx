@@ -5,7 +5,6 @@ import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { useStore } from '../context/StoreContext';
 import {
   CATEGORIES,
-  formatInrPrice,
   getCategoryMeta,
   type EnquiryItem,
   type ProductCategoryId,
@@ -499,18 +498,12 @@ export function QuotePage({ onNavigate }: QuotePageProps) {
                               ? v.individualWeight
                               : '';
                           const metaParts = [dim, v.capacity, wt].filter(Boolean);
-                          const priceSuffix =
-                            typeof v.netPrice === 'number' &&
-                            settings.showPrices !== false
-                              ? ` — ${formatInrPrice(v.netPrice)}/pc`
-                              : '';
                           return (
                             <option key={v.label} value={v.label}>
                               {v.label}
                               {metaParts.length > 0
                                 ? ` (${metaParts.join(', ')})`
                                 : ''}
-                              {priceSuffix}
                             </option>
                           );
                         })}
@@ -638,10 +631,6 @@ export function QuotePage({ onNavigate }: QuotePageProps) {
                             </p>
                             <p className="text-xs font-mono text-[#292321]/75 tabular-nums">
                               {item.modelOrSize}
-                              {typeof matchedVariant?.netPrice === 'number' &&
-                              settings.showPrices !== false
-                                ? ` · ${formatInrPrice(matchedVariant.netPrice)} / pc`
-                                : ''}
                             </p>
                             {matchedVariant &&
                               (matchedVariant.dimensionsIn ||

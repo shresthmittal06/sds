@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronUp, MessageCircle, Search } from 'lucide-react';
+import { ArrowRight, MessageCircle, Search } from 'lucide-react';
 import {
   KITCHENWARE_FILTER_TYPES,
   KITCHENWARE_SUBCATEGORIES,
@@ -21,25 +21,12 @@ interface KitchenwareCardProps {
   onEnquireNow: (product: Product) => void;
 }
 
-function getWeightRangeLabel(product: Product): string | null {
-  const variants = product.variants || [];
-  const weights = variants
-    .map((v) => v.individualWeight?.trim())
-    .filter((w): w is string => Boolean(w) && w !== 'Contact for Details');
-  if (weights.length === 0) return null;
-  if (weights.length === 1) return weights[0];
-  return `${weights[0]} – ${weights[weights.length - 1]}`;
-}
-
 function KitchenwareCard({
   product,
   onNavigate,
-  onEnquireNow,
 }: KitchenwareCardProps) {
   const { getWhatsAppUrl } = useStore();
-  const [specsExpanded, setSpecsExpanded] = useState(false);
   const detailPath = `/product/${product.id}`;
-  const variants = product.variants || [];
 
   const whatsappMessage = [
     'Hello SHREE DURGA STEELS, I would like to get a quote for:',
@@ -49,22 +36,6 @@ function KitchenwareCard({
   ]
     .filter(Boolean)
     .join('\n');
-  const uniqueModels = useMemo(() => {
-    const seen = new Set<string>();
-    const list: string[] = [];
-    for (const v of variants) {
-      const code = (v.modelCode || v.label).trim();
-      if (code && !seen.has(code)) {
-        seen.add(code);
-        list.push(code);
-      }
-    }
-    return list;
-  }, [variants]);
-
-  const weightLabel = getWeightRangeLabel(product);
-  const hasDimensions =
-    Boolean(product.dimensions) && product.dimensions !== 'Contact for Details';
 
   return (
     <article className="bg-white border border-[#B8B8B3]/80 flex flex-col justify-between transition-colors hover:border-black">
@@ -118,64 +89,6 @@ function KitchenwareCard({
               </p>
             )}
           </div>
-
-          {/* Mobile Expandable Toggle for Dense Specs */}
-          <button
-            type="button"
-            onClick={() => setSpecsExpanded((prev) => !prev)}
-            className="sm:hidden w-full flex items-center justify-between py-1.5 border-t border-b border-[#F5F5F5] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#292321]"
-          >
-            <span>Specifications</span>
-            {specsExpanded ? (
-              <ChevronUp className="w-3.5 h-3.5" />
-            ) : (
-              <ChevronDown className="w-3.5 h-3.5" />
-            )}
-          </button>
-
-          <dl
-            className={`border-t border-[#B8B8B3]/40 pt-3 space-y-2 text-[11px] sm:text-xs ${
-              specsExpanded ? 'block' : 'hidden sm:block'
-            }`}
-          >
-            {uniqueModels.length > 0 && (
-              <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-3">
-                <dt className="text-[#292321]/65 shrink-0">Available Models</dt>
-                <dd className="font-mono text-black font-medium tabular-nums sm:text-right">
-                  {uniqueModels.length > 5
-                    ? `${uniqueModels[0]} – ${uniqueModels[uniqueModels.length - 1]} (${uniqueModels.length})`
-                    : uniqueModels.join(', ')}
-                </dd>
-              </div>
-            )}
-
-            {product.availableSizes && product.availableSizes.length > 0 && (
-              <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-3">
-                <dt className="text-[#292321]/65 shrink-0">Available Variants</dt>
-                <dd className="text-[#292321] tabular-nums sm:text-right">
-                  {variants.length > 1
-                    ? `${variants.length} Options`
-                    : product.availableSizes.join(', ')}
-                </dd>
-              </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-3">
-              <dt className="text-[#292321]/65 shrink-0">Dimensions</dt>
-              <dd className="font-mono text-black tabular-nums sm:text-right">
-                {hasDimensions ? product.dimensions : 'Contact for Details'}
-              </dd>
-            </div>
-
-            {weightLabel && (
-              <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-3">
-                <dt className="text-[#292321]/65 shrink-0">Individual Weight</dt>
-                <dd className="font-mono text-black font-medium tabular-nums sm:text-right">
-                  {weightLabel}
-                </dd>
-              </div>
-            )}
-          </dl>
         </div>
       </div>
 

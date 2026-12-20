@@ -1,10 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, MessageCircle, Plus } from 'lucide-react';
-import {
-  formatInrPrice,
-  type Product,
-  type ProductVariant,
-} from '../types/catalog';
+import type { Product, ProductVariant } from '../types/catalog';
 import { GN_DEPTH_OPTIONS, GN_SIZE_OPTIONS } from '../data/gnPansCatalog';
 import { useStore } from '../context/StoreContext';
 import { ProductVisual } from '../components/ProductVisual';
@@ -19,7 +15,6 @@ type ProductTypeFilter = 'all' | 'gn-pan' | 'gn-lid' | 'ice-cream-pan';
 interface GnPanCardProps {
   product: Product;
   forcedDepth?: string;
-  showPrices: boolean;
   onNavigate: (path: string) => void;
   onAddToQuotation: (product: Product, variant: ProductVariant, qty: number) => void;
   onEnquireNow: (product: Product, variant: ProductVariant, qty: number) => void;
@@ -28,7 +23,6 @@ interface GnPanCardProps {
 function GnPanCard({
   product,
   forcedDepth,
-  showPrices,
   onNavigate,
   onAddToQuotation,
   onEnquireNow,
@@ -63,9 +57,6 @@ function GnPanCard({
     activeVariant.label ? `Variant / Size: ${activeVariant.label}` : null,
     activeVariant.dimensionsMm ? `Dimensions: ${activeVariant.dimensionsMm} mm` : null,
     activeVariant.capacity ? `Capacity: ${activeVariant.capacity}` : null,
-    typeof activeVariant.netPrice === 'number' && showPrices
-      ? `Price: ${formatInrPrice(activeVariant.netPrice)}`
-      : null,
   ]
     .filter(Boolean)
     .join('\n');
@@ -117,11 +108,6 @@ function GnPanCard({
                 {product.name}
               </a>
             </h3>
-            {product.dimensions && (
-              <p className="text-xs text-[#292321]/70 mt-1 tabular-nums">
-                Overall Footprint: {product.dimensions}
-              </p>
-            )}
           </div>
 
           {/* Interactive Depth Selector */}
@@ -151,50 +137,6 @@ function GnPanCard({
               </div>
             </div>
           )}
-
-          {/* Dynamic Spec Summary */}
-          <dl className="border-t border-b border-[#B8B8B3]/40 py-3 space-y-2 text-xs">
-            <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-[#292321]/65">Dimensions (mm)</dt>
-              <dd className="font-mono text-black font-medium tabular-nums text-right">
-                {activeVariant.dimensionsMm
-                  ? `${activeVariant.dimensionsMm} mm`
-                  : 'Contact for Details'}
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-[#292321]/65">Dimensions (Inches)</dt>
-              <dd className="font-mono text-[#292321] tabular-nums text-right">
-                {activeVariant.dimensionsIn
-                  ? `${activeVariant.dimensionsIn}${activeVariant.dimensionsIn.includes('"') ? '' : ' in'}`
-                  : 'Contact for Details'}
-              </dd>
-            </div>
-            {activeVariant.capacity && (
-              <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-[#292321]/65">Capacity</dt>
-                <dd className="font-mono text-black font-semibold tabular-nums text-right">
-                  {activeVariant.capacity}
-                </dd>
-              </div>
-            )}
-          </dl>
-
-          {/* Net Price / Pc */}
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#292321]/70">
-              NET PRICE / PC
-            </span>
-            {showPrices && typeof activeVariant.netPrice === 'number' ? (
-              <span className="font-display text-xl font-semibold text-black tabular-nums">
-                {formatInrPrice(activeVariant.netPrice)}
-              </span>
-            ) : (
-              <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5B1018]">
-                On Enquiry
-              </span>
-            )}
-          </div>
         </div>
       </div>
 
@@ -305,7 +247,6 @@ export function GnPansPage({ onNavigate }: GnPansPageProps) {
     setDepthFilter('all');
   };
 
-  const showPrices = settings.showPrices !== false;
   const totalVisible = gnPans.length + gnLids.length + iceCreamPans.length;
 
   return (
@@ -490,7 +431,7 @@ export function GnPansPage({ onNavigate }: GnPansPageProps) {
                 </h2>
               </div>
               <p className="text-xs text-[#292321]/70">
-                Select a depth on any card to update dimensions, capacity, and price
+                Select a depth or click View Details for full dimensions and capacity
               </p>
             </div>
 
@@ -500,7 +441,6 @@ export function GnPansPage({ onNavigate }: GnPansPageProps) {
                   key={pan.id}
                   product={pan}
                   forcedDepth={depthFilter}
-                  showPrices={showPrices}
                   onNavigate={onNavigate}
                   onAddToQuotation={handleAddToQuotation}
                   onEnquireNow={handleEnquireNow}
@@ -535,7 +475,6 @@ export function GnPansPage({ onNavigate }: GnPansPageProps) {
                 <GnPanCard
                   key={lid.id}
                   product={lid}
-                  showPrices={showPrices}
                   onNavigate={onNavigate}
                   onAddToQuotation={handleAddToQuotation}
                   onEnquireNow={handleEnquireNow}
@@ -571,7 +510,6 @@ export function GnPansPage({ onNavigate }: GnPansPageProps) {
                   key={icp.id}
                   product={icp}
                   forcedDepth={depthFilter}
-                  showPrices={showPrices}
                   onNavigate={onNavigate}
                   onAddToQuotation={handleAddToQuotation}
                   onEnquireNow={handleEnquireNow}

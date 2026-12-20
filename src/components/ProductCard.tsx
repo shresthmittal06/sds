@@ -1,5 +1,5 @@
-import { ArrowRight, MessageCircle } from 'lucide-react';
-import { formatInrPrice, type Product } from '../types/catalog';
+import { MessageCircle } from 'lucide-react';
+import type { Product } from '../types/catalog';
 import { useStore } from '../context/StoreContext';
 import { ProductVisual } from './ProductVisual';
 
@@ -9,18 +9,10 @@ interface ProductCardProps {
   onQuickAddQuote?: (product: Product) => void;
 }
 
-export function ProductCard({ product, onNavigate, onQuickAddQuote }: ProductCardProps) {
-  const { settings, getCategoryDisplay, getWhatsAppUrl } = useStore();
+export function ProductCard({ product, onNavigate }: ProductCardProps) {
+  const { getCategoryDisplay, getWhatsAppUrl } = useStore();
   const category = getCategoryDisplay(product.category);
   const detailPath = `/product/${product.id}`;
-  const variants = product.variants || [];
-  const pricedVariants = variants.filter(
-    (v): v is typeof v & { netPrice: number } => typeof v.netPrice === 'number'
-  );
-  const minPrice =
-    pricedVariants.length > 0
-      ? Math.min(...pricedVariants.map((v) => v.netPrice))
-      : null;
 
   return (
     <article className="bg-white border border-[#B8B8B3]/70 flex flex-col justify-between transition-colors duration-200 hover:border-black">
@@ -75,34 +67,6 @@ export function ProductCard({ product, onNavigate, onQuickAddQuote }: ProductCar
               Currently Unavailable
             </p>
           )}
-
-          {product.availableSizes && product.availableSizes.length > 0 ? (
-            <p className="mt-2.5 text-xs text-[#292321]/75 tabular-nums">
-              <span className="text-[#292321]/50">Available sizes: </span>
-              {product.availableSizes.join(' · ')}
-            </p>
-          ) : product.dimensions ? (
-            <p className="mt-2.5 text-xs text-[#292321]/75 tabular-nums">
-              <span className="text-[#292321]/50">Dimensions: </span>
-              {product.dimensions}
-            </p>
-          ) : null}
-
-          {/* Main Detail: Net Price / Pc */}
-          <div className="mt-3 pt-3 border-t border-[#F5F5F5] flex items-baseline justify-between gap-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5B1018] shrink-0">
-              NET PRICE / PC
-            </span>
-            <span className="text-black font-semibold text-right tabular-nums">
-              {settings.showPrices !== false
-                ? minPrice !== null
-                  ? variants.length > 1
-                    ? `From ${formatInrPrice(minPrice)}`
-                    : formatInrPrice(minPrice)
-                  : 'On Enquiry'
-                : 'On Enquiry'}
-            </span>
-          </div>
         </div>
       </div>
 

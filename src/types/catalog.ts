@@ -411,7 +411,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   customerCommitment:
     'We partner closely with wholesalers, distributors, hotels, restaurants, and commercial buyers to provide transparent specifications, reliable order fulfilment, and responsive quotation support.',
   showPlaceholderSlots: true,
-  showPrices: true,
+  showPrices: false,
   footerConfig: DEFAULT_FOOTER_CONFIG,
 };
 

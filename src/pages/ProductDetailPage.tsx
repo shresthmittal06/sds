@@ -8,11 +8,7 @@ import {
   Pencil,
   Plus,
 } from 'lucide-react';
-import {
-  formatInrPrice,
-  type Product,
-  type ProductVariant,
-} from '../types/catalog';
+import type { Product, ProductVariant } from '../types/catalog';
 import { useStore } from '../context/StoreContext';
 import { ProductVisual } from '../components/ProductVisual';
 import { ProductCard } from '../components/ProductCard';
@@ -153,9 +149,6 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
     return entries;
   }, [variants, variantGroups, activeGroup]);
 
-  const hasAnyPrice =
-    variants.some((v) => typeof v.netPrice === 'number') &&
-    settings.showPrices !== false;
   const hasAnyMm = variants.some(
     (v) => v.dimensionsMm && v.dimensionsMm !== '—'
   );
@@ -174,8 +167,6 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
   const matchingLid = product.matchingLidId
     ? products.find((p) => p.id === product.matchingLidId)
     : undefined;
-
-  const showPrices = settings.showPrices !== false;
 
   const relatedProducts: Product[] = (() => {
     if (product.relatedProductIds && product.relatedProductIds.length > 0) {
@@ -344,19 +335,6 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
                         {matchingLid.name}
                       </h2>
                     </div>
-                    {matchingLid.variants?.[0] &&
-                      typeof matchingLid.variants[0].netPrice === 'number' && (
-                        <div className="text-right shrink-0">
-                          <p className="text-[10px] font-semibold tracking-[0.08em] uppercase text-[#292321]/65">
-                            NET PRICE / PC
-                          </p>
-                          <p className="font-display text-lg font-semibold text-black tabular-nums">
-                            {showPrices
-                              ? formatInrPrice(matchingLid.variants[0].netPrice)
-                              : 'On Enquiry'}
-                          </p>
-                        </div>
-                      )}
                   </div>
 
                   <p className="text-xs text-[#292321]/80 leading-relaxed tabular-nums">
@@ -511,34 +489,17 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
                     </div>
                   </div>
 
-                  {/* Live Variant Metrics & Price Box */}
+                  {/* Live Variant Metrics Box */}
                   <div className="bg-[#F5F5F5] border border-[#B8B8B3]/70 p-5 space-y-4">
                     <div className="flex items-baseline justify-between gap-4 border-b border-[#B8B8B3]/50 pb-3">
-                      {typeof activeVariant.netPrice === 'number' ? (
-                        <div>
-                          <p className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#292321]/65">
-                            NET PRICE / PC
-                          </p>
-                          {showPrices ? (
-                            <p className="font-display text-2xl sm:text-3xl font-semibold text-black tabular-nums mt-0.5">
-                              {formatInrPrice(activeVariant.netPrice)}
-                            </p>
-                          ) : (
-                            <p className="text-sm font-semibold uppercase tracking-[0.06em] text-[#5B1018] mt-1">
-                              Available On Enquiry
-                            </p>
-                          )}
-                        </div>
-                      ) : (
-                        <div>
-                          <p className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#292321]/65">
-                            Selected Model
-                          </p>
-                          <p className="font-display text-xl font-semibold text-black tabular-nums mt-0.5">
-                            {activeVariant.modelCode || activeVariant.label}
-                          </p>
-                        </div>
-                      )}
+                      <div>
+                        <p className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#292321]/65">
+                          Selected Model
+                        </p>
+                        <p className="font-display text-xl font-semibold text-black tabular-nums mt-0.5">
+                          {activeVariant.modelCode || activeVariant.label}
+                        </p>
+                      </div>
 
                       <div className="text-right">
                         <p className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#292321]/65">
@@ -687,11 +648,6 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
                               {hasAnyPackingQty && (
                                 <th className="py-2.5 px-3 font-semibold">Packing Qty</th>
                               )}
-                              {hasAnyPrice && (
-                                <th className="py-2.5 px-3 font-semibold text-right">
-                                  Net Price
-                                </th>
-                              )}
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-[#B8B8B3]/40">
@@ -743,13 +699,6 @@ export function ProductDetailPage({ productId, onNavigate }: ProductDetailPagePr
                                   {hasAnyPackingQty && (
                                     <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">
                                       {v.packingQty || '—'}
-                                    </td>
-                                  )}
-                                  {hasAnyPrice && (
-                                    <td className="py-2.5 px-3 font-mono tabular-nums text-right font-semibold text-black whitespace-nowrap">
-                                      {typeof v.netPrice === 'number'
-                                        ? formatInrPrice(v.netPrice)
-                                        : 'On Enquiry'}
                                     </td>
                                   )}
                                 </tr>
