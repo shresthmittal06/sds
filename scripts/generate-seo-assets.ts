@@ -545,7 +545,7 @@ const routeSpecs: RouteSeoSpec[] = [
       'hotel kitchen equipment layout stainless steel',
       'commercial kitchen equipment manufacturer India',
     ],
-    image: '/images/kitchen-experience/scene-00-overview.jpg',
+    image: '/images/kitchen-experience/scene-00-overview-v2.jpg',
     schemas: [
       breadcrumbSchema([
         { name: 'Home', path: '/' },

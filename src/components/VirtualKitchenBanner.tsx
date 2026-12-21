@@ -45,7 +45,7 @@ export function VirtualKitchenBanner({
           <div className="flex items-start sm:items-center gap-4">
             <div className="w-16 h-11 overflow-hidden border border-white/25 shrink-0 hidden sm:block">
               <img
-                src="/images/kitchen-experience/scene-00-overview.jpg"
+                src="/images/kitchen-experience/scene-00-overview-v2.jpg"
                 alt="SHREE DURGA STEELS Virtual Commercial Kitchen"
                 className="w-full h-full object-cover"
               />

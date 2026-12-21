@@ -115,7 +115,7 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
     description:
       'Take an interactive scroll-driven 3D tour through a real commercial hotel kitchen outfitted with SHREE DURGA STEELS stainless steel prep ware, cooking equipment, deep fryers, GN pans, and buffet trays.',
     path: '/virtual-kitchen',
-    image: '/images/kitchen-experience/scene-00-overview.jpg',
+    image: '/images/kitchen-experience/scene-00-overview-v2.jpg',
     keywords: [
       'virtual commercial kitchen showroom India',
       'hotel kitchen equipment layout stainless steel',

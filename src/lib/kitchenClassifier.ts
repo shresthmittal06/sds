@@ -209,7 +209,7 @@ export const KITCHEN_BEATS: KitchenBeatConfig[] = [
       'Central Thermal Cooking & Frying Line',
       'Brass-Trimmed Banquet & Buffet Pass',
     ],
-    primaryImage: '/images/kitchen-experience/scene-00-overview.jpg',
+    primaryImage: '/images/kitchen-experience/scene-00-overview-v2.jpg',
     imageAlt:
       'Wide-angle architectural view of SHREE DURGA STEELS virtual commercial kitchen with prep, cooking, frying, and serving zones',
     cameraStart: { scale: 1.0, xPercent: 0, yPercent: 0 },
@@ -475,14 +475,14 @@ export const KITCHEN_BEATS: KitchenBeatConfig[] = [
       'Mirror & satin stainless sweet shop and banquet display trays',
       'Dedicated 150 mm & 200 mm Ice Cream Pans with lids',
     ],
-    primaryImage: '/images/kitchen-experience/scene-06-display.jpg',
+    primaryImage: '/images/kitchen-experience/scene-06-display-v2.jpg',
     imageAlt:
       'Chef positioning stainless steel GN buffet pan alongside mithai and barfi display trays on service counter',
     subViews: [
       {
         id: 'serv-buffet',
         label: 'Banquet & Mithai Pass',
-        image: '/images/kitchen-experience/scene-06-display.jpg',
+        image: '/images/kitchen-experience/scene-06-display-v2.jpg',
         caption: 'GN 1/1 holding tray flanked by mirror-finish mithai & barfi trays',
       },
       {
