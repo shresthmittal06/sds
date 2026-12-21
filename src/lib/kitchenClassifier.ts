@@ -304,14 +304,6 @@ export const KITCHEN_BEATS: KitchenBeatConfig[] = [
         subViewId: 'prep-main',
       },
       {
-        id: 'prep-jhava',
-        productId: 'kw-jhava-chonga',
-        xPercent: 15,
-        yPercent: 35,
-        functionalRole: 'Overhead Prep Rack · Washing & Draining',
-        subViewId: 'prep-main',
-      },
-      {
         id: 'prep-masal-dani',
         productId: 'kw-masal-dani-commercial',
         xPercent: 41,
