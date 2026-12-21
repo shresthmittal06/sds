@@ -9,6 +9,7 @@ import { getProductPath } from '../lib/productSeoData';
 import { buildCanonicalUrl } from '../lib/seoConfig';
 import { ProductCard } from '../components/ProductCard';
 import { FaqSection } from '../components/FaqSection';
+import { VirtualKitchenBanner } from '../components/VirtualKitchenBanner';
 import { EditableText } from '../components/EditableText';
 
 interface CategoryPageProps {
@@ -324,6 +325,8 @@ export function CategoryPage({ categoryId, onNavigate }: CategoryPageProps) {
           </div>
         </div>
       </section>
+
+      <VirtualKitchenBanner onNavigate={onNavigate} compact />
 
       {/* Filter & Category Switcher Bar */}
       <section className="border-b border-[#B8B8B3]/50 bg-white">

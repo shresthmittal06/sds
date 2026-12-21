@@ -16,10 +16,16 @@ import type { ProductCategoryId } from './types/catalog';
 const AdminPage = lazy(() =>
   import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
 );
+const VirtualKitchenPage = lazy(() =>
+  import('./pages/VirtualKitchenPage').then((m) => ({
+    default: m.VirtualKitchenPage,
+  }))
+);
 
 function normalizePath(pathname: string): string {
-  if (!pathname || pathname === '/') return '/';
-  return pathname.replace(/\/+$/, '') || '/';
+  const pathOnly = (pathname || '/').split('?')[0].split('#')[0];
+  if (!pathOnly || pathOnly === '/') return '/';
+  return pathOnly.replace(/\/+$/, '') || '/';
 }
 
 function RouterContent() {
@@ -37,8 +43,9 @@ function RouterContent() {
 
   const navigate = (targetPath: string) => {
     const normalized = normalizePath(targetPath);
-    if (normalized !== currentPath) {
-      window.history.pushState({}, '', normalized);
+    const fullCurrent = `${window.location.pathname}${window.location.search}`;
+    if (targetPath !== fullCurrent) {
+      window.history.pushState({}, '', targetPath);
       setCurrentPath(normalized);
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -71,6 +78,19 @@ function RouterContent() {
     if (currentPath.startsWith('/guides/')) {
       const slug = currentPath.replace('/guides/', '');
       return <GuidesPage slug={slug} onNavigate={navigate} />;
+    }
+    if (currentPath === '/virtual-kitchen') {
+      return (
+        <Suspense
+          fallback={
+            <div className="min-h-[70vh] bg-[#0B0B0C] text-white flex items-center justify-center px-4 py-20 text-center text-xs uppercase tracking-[0.12em]">
+              Loading Virtual Commercial Kitchen...
+            </div>
+          }
+        >
+          <VirtualKitchenPage onNavigate={navigate} />
+        </Suspense>
+      );
     }
     if (currentPath === '/about') {
       return <AboutPage onNavigate={navigate} />;

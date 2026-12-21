@@ -15,6 +15,7 @@ import {
 import { HOME_FAQS } from '../lib/aeoData';
 import { buildCanonicalUrl } from '../lib/seoConfig';
 import { FaqSection } from '../components/FaqSection';
+import { VirtualKitchenBanner } from '../components/VirtualKitchenBanner';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -453,6 +454,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
         </div>
       </section>
+
+      {/* SECTION 2B: IMMERSIVE VIRTUAL COMMERCIAL KITCHEN SHOWROOM */}
+      <VirtualKitchenBanner onNavigate={onNavigate} />
 
       {/* SECTION 3: ABOUT SHREE DURGA STEELS */}
       <section className="bg-white border-b border-[#B8B8B3]/60 py-16 md:py-24">

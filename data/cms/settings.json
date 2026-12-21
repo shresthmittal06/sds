@@ -40,6 +40,11 @@
         "url": "/about"
       },
       {
+        "id": "comp-virtual-kitchen",
+        "label": "Virtual Commercial Kitchen",
+        "url": "/virtual-kitchen"
+      },
+      {
         "id": "comp-guides",
         "label": "Buying Guides",
         "url": "/guides"

@@ -535,6 +535,27 @@ const routeSpecs: RouteSeoSpec[] = [
     )}, Hathras, Uttar Pradesh ${BUSINESS_SEO.postalCode}, India. Phone: ${BUSINESS_SEO.phonePrimary}.</p></main>`,
   },
   {
+    routePath: '/virtual-kitchen',
+    canonicalPath: '/virtual-kitchen',
+    title: 'Virtual Commercial Kitchen Showroom | SHREE DURGA STEELS India',
+    description:
+      'Interactive scroll-driven virtual commercial kitchen tour showcasing SHREE DURGA STEELS Food Preparation, Cooking, Frying, and Food Holding & Serving equipment.',
+    keywords: [
+      'virtual commercial kitchen showroom India',
+      'hotel kitchen equipment layout stainless steel',
+      'commercial kitchen equipment manufacturer India',
+    ],
+    image: '/images/kitchen-experience/scene-00-overview.jpg',
+    schemas: [
+      breadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Virtual Commercial Kitchen', path: '/virtual-kitchen' },
+      ]),
+    ],
+    bodyHtml:
+      '<main><h1>Virtual Commercial Kitchen Showroom</h1><p>Explore SHREE DURGA STEELS equipment across four functional commercial kitchen zones: Food Preparation, Cooking, Frying, and Food Holding &amp; Serving.</p></main>',
+  },
+  {
     routePath: '/guides',
     canonicalPath: '/guides',
     title: 'Commercial Kitchen & Stainless Steel Buying Guides | SHREE DURGA STEELS India',
