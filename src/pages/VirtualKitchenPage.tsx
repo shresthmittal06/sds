@@ -13,6 +13,7 @@ import {
   Sparkles,
   Utensils,
   ChefHat,
+  X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import type { Product } from '../types/catalog';
@@ -396,14 +397,10 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
                 );
               })}
 
-              {/* Architectural Vignette & Contrast Scrim */}
+              {/* Subtle Bottom & Top Edge Vignette (unobstructed visuals) */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 z-[5] pointer-events-none bg-gradient-to-r from-black/75 via-black/25 to-black/45"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 z-[5] pointer-events-none bg-gradient-to-t from-black/85 via-transparent to-black/45"
+                className="absolute inset-0 z-[5] pointer-events-none bg-gradient-to-t from-black/55 via-transparent to-black/25"
               />
             </div>
 
@@ -472,45 +469,26 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
               </div>
             </div>
 
-            {/* TOP OVERLAY ROW: NON-OVERLAPPING FLEX HEADER & PRODUCT INSPECTOR CARD */}
-            <div className="absolute top-4 inset-x-4 lg:top-6 lg:inset-x-10 z-30 flex flex-col md:flex-row md:items-start justify-between gap-4 pointer-events-none">
-              <div className="max-w-sm lg:max-w-lg pointer-events-auto">
-                <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-black/75 backdrop-blur-md border border-white/20 mb-2.5">
+            {/* TOP OVERLAY ROW: COMPACT STATION BADGE & FLOATING PRODUCT INSPECTOR ONLY */}
+            <h1 className="sr-only">{activeBeat.title}</h1>
+            <div className="absolute top-4 inset-x-4 lg:top-5 lg:inset-x-8 z-30 flex flex-col md:flex-row md:items-start justify-between gap-3 pointer-events-none">
+              <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-black/75 backdrop-blur-md border border-white/20">
                   <StationIcon
                     id={activeBeat.id}
                     className="w-3.5 h-3.5 text-[#D8BFA8]"
                   />
-                  <span className="text-[10px] lg:text-[11px] font-semibold tracking-[0.12em] uppercase text-[#D8BFA8]">
-                    {activeBeat.eyebrow}
-                  </span>
-                  <span className="font-mono text-[10px] text-white/60 border-l border-white/20 pl-2">
+                  <span className="font-mono text-[10px] text-[#D8BFA8]">
                     {activeBeat.stationNumber} / 04
                   </span>
-                </div>
-
-                <h1 className="font-display text-xl lg:text-4xl font-semibold tracking-tight text-white leading-[1.12] drop-shadow-md">
-                  {activeBeat.title}
-                </h1>
-
-                <p className="mt-2 text-xs lg:text-sm text-white/85 leading-relaxed max-w-md drop-shadow line-clamp-3 lg:line-clamp-none">
-                  {activeBeat.subtitle}
-                </p>
-
-                {/* Operational Highlights */}
-                <div className="mt-2.5 hidden lg:flex flex-wrap gap-1.5">
-                  {activeBeat.activityHighlights.map((act) => (
-                    <span
-                      key={act}
-                      className="text-[10px] tracking-[0.06em] uppercase px-2.5 py-1 bg-black/65 border border-white/15 text-white/80"
-                    >
-                      {act}
-                    </span>
-                  ))}
+                  <span className="text-[11px] font-semibold tracking-[0.1em] uppercase text-white border-l border-white/20 pl-2">
+                    {activeBeat.shortLabel}
+                  </span>
                 </div>
 
                 {/* Sub-station camera angle switcher (Prep, Cooking, Serving) */}
                 {activeBeat.subViews && activeBeat.subViews.length > 1 && (
-                  <div className="mt-3 inline-flex flex-wrap gap-1 bg-black/75 backdrop-blur-md p-1 border border-white/20">
+                  <div className="inline-flex flex-wrap gap-1 bg-black/75 backdrop-blur-md p-1 border border-white/20">
                     {activeBeat.subViews.map((sv) => {
                       const selected = activeSubView?.id === sv.id;
                       return (
@@ -523,10 +501,10 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
                               [activeBeat.id]: sv.id,
                             }))
                           }
-                          className={`px-2.5 py-1 text-[10px] lg:text-[11px] font-semibold tracking-[0.06em] uppercase transition-colors ${
+                          className={`px-2.5 py-1 text-[10px] font-semibold tracking-[0.06em] uppercase transition-colors ${
                             selected
                               ? 'bg-[#5B1018] text-white'
-                              : 'text-white/70 hover:text-white hover:bg-white/10'
+                              : 'text-white/75 hover:text-white hover:bg-white/10'
                           }`}
                         >
                           {sv.label}
@@ -535,62 +513,36 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
                     })}
                   </div>
                 )}
-
-                {/* Overview Quick-Jump Zone Cards */}
-                {activeBeat.id === 'overview' && (
-                  <div className="mt-3 grid grid-cols-2 gap-2 max-w-sm lg:max-w-md">
-                    {(['prep', 'cooking', 'frying', 'serving'] as KitchenStationId[]).map(
-                      (st, i) => (
-                        <button
-                          key={st}
-                          type="button"
-                          onClick={() => jumpToBeat(st)}
-                          className="text-left px-2.5 py-1.5 lg:px-3 lg:py-2 bg-black/75 hover:bg-[#5B1018]/90 backdrop-blur-md border border-white/20 hover:border-[#D8BFA8] transition-all group"
-                        >
-                          <div className="flex items-center justify-between text-[9px] lg:text-[10px] font-mono text-[#D8BFA8]">
-                            <span>ZONE 0{i + 1}</span>
-                            <span>{stationProducts[st].length} ITEMS</span>
-                          </div>
-                          <p className="text-[11px] lg:text-xs font-semibold text-white mt-0.5 flex items-center justify-between">
-                            <span className="capitalize">
-                              {st === 'prep'
-                                ? 'Food Preparation'
-                                : st === 'cooking'
-                                ? 'Cooking Line'
-                                : st === 'frying'
-                                ? 'Frying Station'
-                                : 'Holding & Serving'}
-                            </span>
-                            <ArrowRight className="w-3 h-3 opacity-60 group-hover:translate-x-0.5 transition-transform" />
-                          </p>
-                        </button>
-                      )
-                    )}
-                  </div>
-                )}
               </div>
 
               {/* RIGHT PRODUCT INSPECTOR CARD */}
               {activeProduct && selectedHotspot && (
-                <aside className="hidden md:block w-64 lg:w-[340px] shrink-0 bg-black/85 backdrop-blur-xl border border-white/20 shadow-2xl pointer-events-auto">
-                  <div className="flex items-center justify-between gap-2 px-3.5 lg:px-4 py-2 border-b border-white/15 bg-white/5">
-                    <span className="text-[10px] font-semibold tracking-[0.1em] uppercase text-[#D8BFA8] truncate">
-                      {selectedHotspot.functionalRole}
+                <aside className="hidden md:block w-64 lg:w-[330px] shrink-0 bg-black/85 backdrop-blur-xl border border-white/20 shadow-2xl pointer-events-auto">
+                  <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-white/15 bg-white/5">
+                    <span className="text-[10px] font-semibold tracking-[0.08em] uppercase text-[#D8BFA8] truncate">
+                      {activeProduct.subCategory || activeProduct.category}
                     </span>
-                    <span className="font-mono text-[10px] text-white/60 shrink-0">
-                      {activeProduct.modelNumber}
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-mono text-[10px] text-white/60">
+                        {activeProduct.modelNumber}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedHotspot(null)}
+                        aria-label="Hide product card"
+                        className="text-white/60 hover:text-white p-0.5 transition-colors"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="p-3 lg:p-4 flex gap-3 items-start">
+                  <div className="p-3 lg:p-3.5 flex gap-3 items-start">
                     <div className="w-16 h-16 lg:w-20 lg:h-20 shrink-0 bg-white border border-white/20 overflow-hidden">
                       <KitchenProductThumb product={activeProduct} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] font-semibold tracking-[0.08em] uppercase text-white/60 truncate">
-                        {activeProduct.subCategory || activeProduct.category}
-                      </p>
-                      <h2 className="font-display text-sm lg:text-base font-semibold text-white leading-snug mt-0.5">
+                      <h2 className="font-display text-sm lg:text-base font-semibold text-white leading-snug">
                         {activeProduct.name}
                       </h2>
                       <p className="mt-1 text-[11px] lg:text-xs text-white/80 leading-relaxed line-clamp-3">
@@ -599,14 +551,14 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
                     </div>
                   </div>
 
-                  <div className="px-3 lg:px-4 pb-3 lg:pb-4 pt-0.5 flex items-center gap-2">
+                  <div className="px-3 lg:px-3.5 pb-3 lg:pb-3.5 pt-0.5 flex items-center gap-2">
                     <a
                       href={getProductPath(activeProduct)}
                       onClick={(e) => {
                         e.preventDefault();
                         onNavigate(getProductPath(activeProduct));
                       }}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 lg:px-4 lg:py-2.5 bg-[#5B1018] hover:bg-[#751621] text-white text-[10px] lg:text-[11px] font-semibold tracking-[0.08em] uppercase transition-colors"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#5B1018] hover:bg-[#751621] text-white text-[10px] lg:text-[11px] font-semibold tracking-[0.08em] uppercase transition-colors"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>View Product Details</span>
@@ -618,7 +570,7 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Enquire on WhatsApp about ${activeProduct.name}`}
-                      className="px-2.5 py-2 lg:px-3 lg:py-2.5 border border-white/25 hover:border-white text-white hover:bg-white/10 transition-colors"
+                      className="px-2.5 py-2 border border-white/25 hover:border-white text-white hover:bg-white/10 transition-colors"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                     </a>

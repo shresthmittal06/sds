@@ -101,29 +101,15 @@ export function VirtualKitchenBanner({
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/35"
+                className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/15"
               />
 
-              <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 px-3 py-1 bg-black/75 backdrop-blur-md border border-white/20 text-[10px] font-semibold tracking-[0.12em] uppercase text-[#D8BFA8]">
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-2 px-3 py-1.5 bg-black/75 backdrop-blur-md border border-white/20 text-[10px] font-semibold tracking-[0.1em] uppercase text-[#D8BFA8]">
                   <Compass className="w-3.5 h-3.5" />
-                  <span>{activeBeat.eyebrow}</span>
+                  <span>{activeBeat.shortLabel}</span>
                 </span>
-                <span className="hidden sm:inline-flex px-2.5 py-1 bg-black/75 border border-white/20 font-mono text-[10px] text-white/80">
-                  SCROLL-DRIVEN 3D TOUR
-                </span>
-              </div>
-
-              <div className="absolute bottom-4 left-4 right-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div>
-                  <p className="font-display text-lg sm:text-xl font-semibold text-white">
-                    {activeBeat.title}
-                  </p>
-                  <p className="text-xs text-white/80 mt-0.5 line-clamp-2 max-w-md">
-                    {activeBeat.subtitle}
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-2 px-4 py-2 bg-[#5B1018] border border-[#D8BFA8]/60 text-[11px] font-semibold tracking-[0.08em] uppercase text-white shrink-0 self-start sm:self-end">
+                <span className="inline-flex items-center gap-2 px-4 py-2 bg-[#5B1018] border border-[#D8BFA8]/60 text-[11px] font-semibold tracking-[0.08em] uppercase text-white shrink-0">
                   <span>Inspect Zone</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </span>
