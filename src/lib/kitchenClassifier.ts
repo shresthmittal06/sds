@@ -476,13 +476,6 @@ export const KITCHEN_BEATS: KitchenBeatConfig[] = [
         yPercent: 77,
         functionalRole: 'Oil Draining & Hot Batch Holding Tray',
       },
-      {
-        id: 'fry-gn-condiment',
-        productId: 'gn-pan-1-6',
-        xPercent: 91,
-        yPercent: 73,
-        functionalRole: 'Seasoning & Chaat Garnish Containers',
-      },
     ],
   },
   {
