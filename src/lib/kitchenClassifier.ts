@@ -225,10 +225,10 @@ export const KITCHEN_BEATS: KitchenBeatConfig[] = [
       },
       {
         id: 'ov-prep-gn',
-        productId: 'gn-pan-1-3',
-        xPercent: 11,
-        yPercent: 72,
-        functionalRole: 'Prep Island · Chopped Produce GN Pans',
+        productId: 'gn-pan-1-6',
+        xPercent: 10,
+        yPercent: 74,
+        functionalRole: 'Prep Island · Chopped Produce 1/6 GN Pans',
       },
       {
         id: 'ov-cooking-ind',
