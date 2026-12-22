@@ -4,6 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Compass,
   Eye,
@@ -183,9 +185,10 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
     };
   }, []);
 
-  const useLightweightMode = isMobileViewport || prefersReducedMotion;
+  const useReducedMotionFallback = prefersReducedMotion;
 
   const trackRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<number>(0);
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [activeBeatIndex, setActiveBeatIndex] = useState<number>(0);
@@ -210,6 +213,22 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
     setSelectedHotspot(matching || activeBeat.hotspots[0] || null);
   }, [activeBeat, activeSubViews]);
 
+  // Keep active station pill centered inside the mobile bottom horizontal rail
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const btn = rail.children[activeBeatIndex] as HTMLElement | undefined;
+    if (!btn) return;
+    const targetLeft = Math.max(
+      0,
+      btn.offsetLeft - rail.clientWidth / 2 + btn.clientWidth / 2
+    );
+    rail.scrollTo({
+      left: targetLeft,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  }, [activeBeatIndex, prefersReducedMotion]);
+
   // Preload the 10 architectural kitchen photos quietly on mount for seamless transitions
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -224,28 +243,66 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
     });
   }, []);
 
-  // Wire GSAP ScrollTrigger camera choreography on desktop & tablet
+  // Wire GSAP ScrollTrigger + passive touch-safe rAF scroll sync across Mobile, Tablet & Desktop
   useEffect(() => {
-    if (useLightweightMode || !trackRef.current) return;
+    if (useReducedMotionFallback || !trackRef.current) return;
+
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
+    const applyProgress = (p: number) => {
+      const clamped = Math.max(0, Math.min(1, p));
+      progressRef.current = clamped;
+      setScrollProgress(clamped);
+      const idx = getBeatIndexForProgress(clamped);
+      setActiveBeatIndex((prev) => (prev !== idx ? idx : prev));
+    };
+
+    const syncFromTrackRect = () => {
+      const el = trackRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const stickyOffset = window.innerWidth >= 768 ? 80 : 64;
+      const scrollable = Math.max(
+        1,
+        el.offsetHeight - (window.innerHeight - stickyOffset)
+      );
+      const scrolledIntoTrack = stickyOffset - rect.top;
+      applyProgress(scrolledIntoTrack / scrollable);
+    };
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: trackRef.current,
-        start: 'top top',
+        start: 'top top+=80',
         end: 'bottom bottom',
-        scrub: 0.65,
-        onUpdate: (self) => {
-          const p = self.progress;
-          progressRef.current = p;
-          setScrollProgress(p);
-          const idx = getBeatIndexForProgress(p);
-          setActiveBeatIndex((prev) => (prev !== idx ? idx : prev));
-        },
+        scrub: 0.5,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => applyProgress(self.progress),
       });
     }, trackRef);
 
-    return () => ctx.revert();
-  }, [useLightweightMode]);
+    let rafId = 0;
+    const onScrollOrResize = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        syncFromTrackRect();
+      });
+    };
+
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('touchmove', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    syncFromTrackRect();
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('touchmove', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+      ctx.revert();
+    };
+  }, [useReducedMotionFallback, isMobileViewport]);
 
   // Handle deep-link query param ?zone=prep|cooking|frying|serving
   useEffect(() => {
@@ -255,26 +312,26 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
     if (!zone) return;
 
     const timer = window.setTimeout(() => {
-      if (useLightweightMode) {
+      if (useReducedMotionFallback) {
         const el = document.getElementById(`kitchen-mobile-zone-${zone}`);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
       } else {
         jumpToBeat(zone);
       }
-    }, 120);
+    }, 150);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [useLightweightMode]);
+  }, [useReducedMotionFallback]);
 
   const jumpToBeat = (beatId: KitchenBeatId) => {
     const idx = BEAT_RANGES.findIndex((r) => r.id === beatId);
     if (idx === -1) return;
 
-    if (useLightweightMode) {
+    if (useReducedMotionFallback) {
       const targetEl = document.getElementById(`kitchen-mobile-zone-${beatId}`);
       if (targetEl) {
         targetEl.scrollIntoView({
-          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          behavior: 'auto',
           block: 'start',
         });
       }
@@ -286,10 +343,14 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
 
     const range = BEAT_RANGES[idx];
     const targetProgress =
-      idx === 0 ? 0.01 : Math.min(0.96, range.start + (range.end - range.start) * 0.45);
-    const trackTop = trackEl.getBoundingClientRect().top + window.scrollY;
-    const scrollable = Math.max(1, trackEl.offsetHeight - window.innerHeight);
-    const targetY = trackTop + targetProgress * scrollable;
+      idx === 0 ? 0.01 : Math.min(0.96, range.start + (range.end - range.start) * 0.42);
+    const stickyOffset = window.innerWidth >= 768 ? 80 : 64;
+    const trackTop = trackEl.getBoundingClientRect().top + window.scrollY - stickyOffset;
+    const scrollable = Math.max(
+      1,
+      trackEl.offsetHeight - (window.innerHeight - stickyOffset)
+    );
+    const targetY = Math.max(0, trackTop + targetProgress * scrollable);
 
     window.scrollTo({
       top: targetY,
@@ -349,131 +410,43 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
     stationProducts.frying.length +
     stationProducts.serving.length;
 
+  const cycleHotspot = (direction: -1 | 1) => {
+    if (visibleHotspots.length === 0) return;
+    const currentIdx = selectedHotspot
+      ? visibleHotspots.findIndex((h) => h.id === selectedHotspot.id)
+      : 0;
+    const baseIdx = currentIdx === -1 ? 0 : currentIdx;
+    const nextIdx =
+      (baseIdx + direction + visibleHotspots.length) % visibleHotspots.length;
+    setSelectedHotspot(visibleHotspots[nextIdx]);
+  };
+
   return (
     <div className="bg-[#0B0B0C] text-white min-h-screen">
       {/* =====================================================================
-          DESKTOP & TABLET: GSAP SCROLLTRIGGER PINNED 5-BEAT CAMERA JOURNEY
+          ALL DEVICES (PHONE, TABLET & DESKTOP): PINNED 5-BEAT SCROLL CAMERA
          ===================================================================== */}
-      {!useLightweightMode && (
+      {!useReducedMotionFallback && (
         <div
           ref={trackRef}
           className="relative w-full"
-          style={{ height: '480vh' }}
+          style={{ height: isMobileViewport ? '380vh' : '460vh' }}
         >
-          <div className="sticky top-16 md:top-20 h-[calc(100vh-4rem)] md:h-[calc(100vh-5rem)] w-full overflow-hidden bg-[#0B0B0C]">
-            {/* Photorealistic Camera Viewport with Smooth Scale & Dolly Layers */}
-            <div className="absolute inset-0 overflow-hidden">
-              {KITCHEN_BEATS.map((beat, idx) => {
-                const isActive = idx === activeBeatIndex;
-                const svId = activeSubViews[beat.id];
-                const resolvedImg =
-                  beat.subViews?.find((sv) => sv.id === svId)?.image ||
-                  beat.primaryImage;
-
-                return (
-                  <div
-                    key={beat.id}
-                    className={`absolute inset-0 transition-opacity duration-700 ease-out ${
-                      isActive ? 'opacity-100 z-[2]' : 'opacity-0 z-[1] pointer-events-none'
-                    }`}
-                  >
-                    <div
-                      className="w-full h-full will-change-transform"
-                      style={{
-                        transform: isActive
-                          ? `scale(${currentScale.toFixed(4)}) translate3d(${currentPanX.toFixed(2)}%, ${currentPanY.toFixed(2)}%, 0)`
-                          : 'scale(1.04)',
-                        transformOrigin: 'center center',
-                      }}
-                    >
-                      <img
-                        src={resolvedImg}
-                        alt={beat.imageAlt}
-                        className="w-full h-full object-cover select-none"
-                        draggable={false}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Subtle Bottom & Top Edge Vignette (unobstructed visuals) */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 z-[5] pointer-events-none bg-gradient-to-t from-black/55 via-transparent to-black/25"
-              />
-            </div>
-
-            {/* Lazy-loaded Three.js WebGL Atmospheric Depth & Steam Layer */}
-            <Suspense fallback={null}>
-              <KitchenWebGLCanvas
-                progressRef={progressRef}
-                activeBeatIndex={activeBeatIndex}
-              />
-            </Suspense>
-
-            {/* Interactive Product Hotspots Inside Live Operating Workstation */}
-            <div className="absolute inset-0 z-20 pointer-events-none">
-              <div className="relative w-full h-full pointer-events-auto">
-                {visibleHotspots.map((spot) => {
-                  const prod = productById.get(spot.productId);
-                  if (!prod) return null;
-                  const isSelected = selectedHotspot?.id === spot.id;
-
-                  return (
-                    <button
-                      key={spot.id}
-                      type="button"
-                      onClick={() => setSelectedHotspot(spot)}
-                      onMouseEnter={() => setSelectedHotspot(spot)}
-                      aria-label={`Inspect ${prod.name}`}
-                      style={{
-                        left: `${spot.xPercent}%`,
-                        top: `${spot.yPercent}%`,
-                      }}
-                      className="group absolute -translate-x-1/2 -translate-y-1/2 focus:outline-none"
-                    >
-                      {/* Outer Pulse Beacon */}
-                      <span
-                        className={`absolute inset-0 -m-2.5 rounded-full border transition-all duration-300 ${
-                          isSelected
-                            ? 'border-[#D8BFA8] scale-125 bg-[#5B1018]/35'
-                            : 'border-white/55 scale-100 group-hover:scale-125 group-hover:border-[#D8BFA8]'
-                        }`}
-                      />
-                      {/* Center Stainless Steel Pin */}
-                      <span
-                        className={`relative flex items-center justify-center w-6 h-6 rounded-full border text-[10px] font-mono font-bold transition-all shadow-lg ${
-                          isSelected
-                            ? 'bg-[#5B1018] border-[#D8BFA8] text-white scale-110'
-                            : 'bg-black/80 border-white/80 text-white group-hover:bg-[#5B1018] group-hover:border-white'
-                        }`}
-                      >
-                        +
-                      </span>
-
-                      {/* Subtle Workstation Label Pill */}
-                      <span
-                        className={`hidden lg:inline-flex items-center gap-1.5 absolute left-8 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-black/85 backdrop-blur-md border text-[11px] font-medium tracking-wide whitespace-nowrap transition-all ${
-                          isSelected
-                            ? 'border-[#D8BFA8] text-white opacity-100 translate-x-0'
-                            : 'border-white/20 text-white/85 opacity-80 group-hover:opacity-100 group-hover:border-white/60'
-                        }`}
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#D8BFA8]" />
-                        {prod.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* TOP OVERLAY ROW: COMPACT STATION BADGE & FLOATING PRODUCT INSPECTOR ONLY */}
+          <div className="sticky top-16 md:top-20 h-[calc(100dvh-4rem)] md:h-[calc(100dvh-5rem)] w-full overflow-hidden bg-[#0B0B0C] flex flex-col justify-between md:block touch-pan-y">
             <h1 className="sr-only">{activeBeat.title}</h1>
-            <div className="absolute top-4 inset-x-4 lg:top-5 lg:inset-x-8 z-30 flex flex-col md:flex-row md:items-start justify-between gap-3 pointer-events-none">
-              <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-black/75 backdrop-blur-md border border-white/20">
+
+            {/* Mobile Top Scroll Progress Hairline */}
+            <div className="md:hidden w-full h-1 bg-white/15 shrink-0">
+              <div
+                className="h-full bg-[#D8BFA8] transition-[width] duration-75"
+                style={{ width: `${Math.round(scrollProgress * 100)}%` }}
+              />
+            </div>
+
+            {/* TOP OVERLAY ROW: COMPACT STATION BADGE & SUB-VIEWS (+ DESKTOP INSPECTOR) */}
+            <div className="relative z-30 px-3 pt-2 pb-1.5 shrink-0 md:p-0 md:absolute md:top-4 md:inset-x-4 lg:top-5 lg:inset-x-8 flex flex-col md:flex-row md:items-start justify-between gap-2 md:gap-3 pointer-events-none">
+              <div className="flex flex-wrap items-center justify-between md:justify-start gap-2 pointer-events-auto">
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 md:px-3 md:py-1.5 bg-black/80 backdrop-blur-md border border-white/20">
                   <StationIcon
                     id={activeBeat.id}
                     className="w-3.5 h-3.5 text-[#D8BFA8]"
@@ -481,14 +454,19 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
                   <span className="font-mono text-[10px] text-[#D8BFA8]">
                     {activeBeat.stationNumber} / 04
                   </span>
-                  <span className="text-[11px] font-semibold tracking-[0.1em] uppercase text-white border-l border-white/20 pl-2">
+                  <span className="text-[10px] md:text-[11px] font-semibold tracking-[0.08em] uppercase text-white border-l border-white/20 pl-2">
                     {activeBeat.shortLabel}
                   </span>
                 </div>
 
+                {/* Mobile inline scroll % indicator */}
+                <span className="md:hidden font-mono text-[10px] px-2 py-1 bg-white/10 border border-white/15 text-[#D8BFA8]">
+                  SCROLL {Math.round(scrollProgress * 100)}%
+                </span>
+
                 {/* Sub-station camera angle switcher (Prep, Cooking, Serving) */}
                 {activeBeat.subViews && activeBeat.subViews.length > 1 && (
-                  <div className="inline-flex flex-wrap gap-1 bg-black/75 backdrop-blur-md p-1 border border-white/20">
+                  <div className="inline-flex flex-wrap gap-1 bg-black/80 backdrop-blur-md p-0.5 md:p-1 border border-white/20">
                     {activeBeat.subViews.map((sv) => {
                       const selected = activeSubView?.id === sv.id;
                       return (
@@ -501,7 +479,7 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
                               [activeBeat.id]: sv.id,
                             }))
                           }
-                          className={`px-2.5 py-1 text-[10px] font-semibold tracking-[0.06em] uppercase transition-colors ${
+                          className={`px-2 py-1 md:px-2.5 text-[10px] font-semibold tracking-[0.05em] uppercase transition-colors ${
                             selected
                               ? 'bg-[#5B1018] text-white'
                               : 'text-white/75 hover:text-white hover:bg-white/10'
@@ -515,7 +493,7 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
                 )}
               </div>
 
-              {/* RIGHT PRODUCT INSPECTOR CARD */}
+              {/* DESKTOP / TABLET FLOATING PRODUCT INSPECTOR CARD */}
               {activeProduct && selectedHotspot && (
                 <aside className="hidden md:block w-64 lg:w-[330px] shrink-0 bg-black/85 backdrop-blur-xl border border-white/20 shadow-2xl pointer-events-auto">
                   <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-white/15 bg-white/5">
@@ -579,16 +557,188 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
               )}
             </div>
 
+            {/* CINEMA STAGE: 16:10 SCRUBBED FRAME ON MOBILE, FULL-BLEED ON TABLET/DESKTOP */}
+            <div className="relative w-full aspect-[16/10] shrink-0 overflow-hidden bg-black border-y border-white/15 md:border-y-0 md:aspect-auto md:absolute md:inset-0">
+              {KITCHEN_BEATS.map((beat, idx) => {
+                const isActive = idx === activeBeatIndex;
+                const svId = activeSubViews[beat.id];
+                const resolvedImg =
+                  beat.subViews?.find((sv) => sv.id === svId)?.image ||
+                  beat.primaryImage;
+
+                return (
+                  <div
+                    key={beat.id}
+                    className={`absolute inset-0 transition-opacity duration-500 ease-out ${
+                      isActive ? 'opacity-100 z-[2]' : 'opacity-0 z-[1] pointer-events-none'
+                    }`}
+                  >
+                    <div
+                      className="w-full h-full will-change-transform"
+                      style={{
+                        transform: isActive
+                          ? `scale(${currentScale.toFixed(4)}) translate3d(${currentPanX.toFixed(2)}%, ${currentPanY.toFixed(2)}%, 0)`
+                          : 'scale(1.04)',
+                        transformOrigin: 'center center',
+                      }}
+                    >
+                      <img
+                        src={resolvedImg}
+                        alt={beat.imageAlt}
+                        className="w-full h-full object-cover select-none"
+                        draggable={false}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Subtle Bottom & Top Edge Vignette (unobstructed visuals) */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 z-[5] pointer-events-none bg-gradient-to-t from-black/50 via-transparent to-black/20"
+              />
+
+              {/* Three.js WebGL Atmospheric Depth & Steam Layer on Tablet & Desktop */}
+              {!isMobileViewport && (
+                <Suspense fallback={null}>
+                  <KitchenWebGLCanvas
+                    progressRef={progressRef}
+                    activeBeatIndex={activeBeatIndex}
+                  />
+                </Suspense>
+              )}
+
+              {/* Interactive Product Hotspots Inside Live Operating Workstation */}
+              <div className="absolute inset-0 z-20 pointer-events-none">
+                <div className="relative w-full h-full pointer-events-auto touch-pan-y">
+                  {visibleHotspots.map((spot) => {
+                    const prod = productById.get(spot.productId);
+                    if (!prod) return null;
+                    const isSelected = selectedHotspot?.id === spot.id;
+
+                    return (
+                      <button
+                        key={spot.id}
+                        type="button"
+                        onClick={() => setSelectedHotspot(spot)}
+                        onMouseEnter={() => {
+                          if (!isMobileViewport) setSelectedHotspot(spot);
+                        }}
+                        aria-label={`Inspect ${prod.name}`}
+                        style={{
+                          left: `${spot.xPercent}%`,
+                          top: `${spot.yPercent}%`,
+                        }}
+                        className="group absolute -translate-x-1/2 -translate-y-1/2 focus:outline-none p-2 md:p-0"
+                      >
+                        {/* Outer Pulse Beacon */}
+                        <span
+                          className={`relative w-6 h-6 rounded-full border text-[10px] font-mono font-bold transition-all shadow-lg flex items-center justify-center ${
+                            isSelected
+                              ? 'bg-[#5B1018] border-[#D8BFA8] text-white scale-110 ring-4 ring-[#5B1018]/40'
+                              : 'bg-black/80 border-white/80 text-white group-hover:bg-[#5B1018] group-hover:border-white'
+                          }`}
+                        >
+                          +
+                        </span>
+
+                        {/* Subtle Workstation Label Pill (Desktop lg+) */}
+                        <span
+                          className={`hidden lg:inline-flex items-center gap-1.5 absolute left-8 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-black/85 backdrop-blur-md border text-[11px] font-medium tracking-wide whitespace-nowrap transition-all ${
+                            isSelected
+                              ? 'border-[#D8BFA8] text-white opacity-100 translate-x-0'
+                              : 'border-white/20 text-white/85 opacity-80 group-hover:opacity-100 group-hover:border-white/60'
+                          }`}
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#D8BFA8]" />
+                          {prod.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* MOBILE TOUCH PRODUCT CARD (CLEANLY DOCKED BELOW VISUAL WITH PREV/NEXT) */}
+            {activeProduct && selectedHotspot && (
+              <div className="md:hidden mx-3 my-auto bg-white/[0.04] border border-white/20 p-2.5 shrink-0">
+                <div className="flex items-start gap-2.5">
+                  <div className="w-14 h-14 bg-white border border-white/20 shrink-0 overflow-hidden">
+                    <KitchenProductThumb product={activeProduct} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#D8BFA8] truncate">
+                        {activeProduct.subCategory || activeProduct.category}
+                      </span>
+                      {visibleHotspots.length > 1 && (
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => cycleHotspot(-1)}
+                            aria-label="Previous product in station"
+                            className="p-1 border border-white/20 text-white/80 hover:bg-white/10"
+                          >
+                            <ChevronLeft className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => cycleHotspot(1)}
+                            aria-label="Next product in station"
+                            className="p-1 border border-white/20 text-white/80 hover:bg-white/10"
+                          >
+                            <ChevronRight className="w-3 h-3" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    <h2 className="font-display text-sm font-semibold text-white truncate">
+                      {activeProduct.name}
+                    </h2>
+                    <p className="text-[11px] text-white/75 line-clamp-1 mt-0.5">
+                      {buildConciseProductSummary(activeProduct)}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <a
+                    href={getProductPath(activeProduct)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(getProductPath(activeProduct));
+                    }}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#5B1018] text-white text-[10px] font-semibold tracking-[0.08em] uppercase"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>View Product Details</span>
+                  </a>
+                  <a
+                    href={getWhatsAppUrl(
+                      `Hello SHREE DURGA STEELS, I saw ${activeProduct.name} in the Virtual Commercial Kitchen and would like to request details/quotation.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Enquire on WhatsApp about ${activeProduct.name}`}
+                    className="px-3 py-2 border border-white/25 text-white"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+            )}
+
             {/* BOTTOM CAMERA TIMELINE & EXPANDABLE STATION EQUIPMENT DOCK */}
-            <div className="absolute bottom-4 left-4 right-4 lg:left-10 lg:right-10 z-30 flex flex-col gap-2 pointer-events-auto">
+            <div className="relative z-30 shrink-0 px-3 pb-2.5 md:p-0 md:absolute md:bottom-4 md:left-4 md:right-4 lg:left-10 lg:right-10 flex flex-col gap-2 pointer-events-auto">
               {/* Expandable Station Equipment Lineup Drawer */}
               {selectedDrawerOpen && (
-                <div className="bg-black/90 backdrop-blur-xl border border-white/20 p-4 max-h-56 overflow-y-auto">
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[#D8BFA8]">
+                <div className="bg-black/95 backdrop-blur-xl border border-white/20 p-3 md:p-4 max-h-48 md:max-h-56 overflow-y-auto">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <p className="text-[11px] md:text-xs font-semibold tracking-[0.08em] uppercase text-[#D8BFA8]">
                       {activeBeat.id === 'overview'
-                        ? `Featured Commercial Kitchen Lineup (${totalCategorizedCount} Categorised Items)`
-                        : `${activeBeat.shortLabel} Equipment (${activeStationList.length} Matching Catalog Products)`}
+                        ? `Featured Lineup (${totalCategorizedCount} Categorised Items)`
+                        : `${activeBeat.shortLabel} (${activeStationList.length} Matching Products)`}
                     </p>
                     <button
                       type="button"
@@ -599,7 +749,7 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
                     {activeStationList.map((prod) => (
                       <a
                         key={prod.id}
@@ -629,8 +779,11 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
               )}
 
               {/* Bottom Navigation Rail */}
-              <div className="bg-black/80 backdrop-blur-xl border border-white/20 px-3 lg:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1 lg:gap-1.5">
+              <div className="bg-black/85 backdrop-blur-xl border border-white/20 px-2.5 md:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div
+                  ref={railRef}
+                  className="flex items-center gap-1 lg:gap-1.5 overflow-x-auto max-w-full pb-0.5 md:pb-0"
+                >
                   {KITCHEN_BEATS.map((beat, idx) => {
                     const isActive = idx === activeBeatIndex;
                     return (
@@ -638,7 +791,7 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
                         key={beat.id}
                         type="button"
                         onClick={() => jumpToBeat(beat.id)}
-                        className={`px-2.5 py-1.5 text-[10px] lg:text-[11px] font-semibold tracking-[0.05em] uppercase whitespace-nowrap transition-all border ${
+                        className={`px-2 md:px-2.5 py-1 md:py-1.5 text-[10px] lg:text-[11px] font-semibold tracking-[0.05em] uppercase whitespace-nowrap transition-all border shrink-0 ${
                           isActive
                             ? 'bg-[#5B1018] border-[#D8BFA8] text-white'
                             : 'bg-transparent border-transparent text-white/65 hover:text-white hover:border-white/25'
@@ -653,7 +806,7 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
                   })}
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 ml-auto">
                   {/* Smooth Scroll Progress Indicator */}
                   <div className="hidden xl:flex items-center gap-2 text-[10px] font-mono text-white/70">
                     <span>CAMERA</span>
@@ -669,11 +822,11 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
                   <button
                     type="button"
                     onClick={() => setSelectedDrawerOpen((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 border border-white/25 text-[11px] font-semibold tracking-[0.08em] uppercase text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-1 md:py-1.5 bg-white/10 hover:bg-white/20 border border-white/25 text-[10px] md:text-[11px] font-semibold tracking-[0.06em] uppercase text-white transition-colors whitespace-nowrap"
                   >
                     <Layers className="w-3.5 h-3.5 text-[#D8BFA8]" />
                     <span>
-                      Station Products ({activeStationList.length})
+                      Products ({activeStationList.length})
                     </span>
                     {selectedDrawerOpen ? (
                       <ChevronDown className="w-3.5 h-3.5" />
@@ -689,9 +842,9 @@ export function VirtualKitchenPage({ onNavigate }: VirtualKitchenPageProps) {
       )}
 
       {/* =====================================================================
-          MOBILE & REDUCED-MOTION: LIGHTER VERTICAL SCROLL KITCHEN TOUR
+          REDUCED-MOTION ACCESSIBILITY MODE (RESPECTS prefers-reduced-motion)
          ===================================================================== */}
-      {useLightweightMode && (
+      {useReducedMotionFallback && (
         <div className="px-4 py-8 space-y-10 max-w-2xl mx-auto">
           <div className="space-y-3 border-b border-white/15 pb-6">
             <p className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#D8BFA8]">
